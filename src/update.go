@@ -30,11 +30,10 @@ const (
 
 // releaseNotes are this build's own notes, shown once after an update ("Yenilikler").
 var releaseNotes = []string{
-	"Görev çubuğuna tıklayınca göstergenin kısa süre kaybolması giderildi.",
-	"Sağ tık menüsü yenilendi: Windows'un koyu/açık temasına uyar, göstergeye doğrudan sağ tıklanır.",
-	"Yeni görünüm: \"Gizli simgelerde\" (saatin yanındaki ^ alanında her cihaz için ayrı simge).",
-	"Oyun kolları ayrı tür olarak gösterilir; kapalı Bluetooth LE cihazları eski yüzdeyle görünmez.",
-	"Bu sürümdeki değişiklikler Selahattintoy'un katkısıdır.",
+	"Attack Shark, AJAZZ, Akko ve aynı alıcıyı kullanan klavye/fareler desteklendi (AJAZZ 2.4G 8K, Attack Shark X68 Pro HE, R3 vb.).",
+	"Razer Barracuda X kulaklık desteklendi (2.4 GHz alıcı, 5 dakikada bir okunur).",
+	"Pil göstergesinin gidip gelmesi düzeltildi (ATK X1 vb.): uyuyan fare artık hemen \"kapalı\" görünmüyor.",
+	"Redragon K530 Pro gibi klavyelere artık fare komutu gönderilmiyor.",
 }
 
 type updateInfo struct {

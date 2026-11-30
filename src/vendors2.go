@@ -68,6 +68,9 @@ func lookupModel2(h hidInfo) (ssModel, bool) {
 		}
 		return def
 	}
+	if m, ok := rongyuanModel(h); ok {
+		return m, true
+	}
 	switch {
 	case h.VID == vidASUS:
 		if h.UsagePage == 0xFF01 && (h.OutLen == 65 || h.OutLen == 64) {
@@ -81,7 +84,9 @@ func lookupModel2(h hidInfo) (ssModel, bool) {
 			return ssModel{name: name, brand: "ASUS", p: p, kind: kindOf(KindMouse), kindSet: true}, true
 		}
 	case sinowealthVendor(h.VID):
-		if h.UsagePage >= 0xFF00 && h.FeatLen == 65 {
+		// Keyboards on the same chip (Redragon K530 Pro "Gaming Keyboard" 258A:0049 and others)
+		// have no known battery question: the mouse command is not sent to them.
+		if h.UsagePage >= 0xFF00 && h.FeatLen == 65 && kindFromName(name) != KindKeyboard && !(h.VID == vidSinowealth && h.PID == 0x0049) {
 			if name == "" {
 				name = "kablosuz mouse"
 			}

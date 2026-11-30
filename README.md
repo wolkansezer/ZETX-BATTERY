@@ -71,7 +71,8 @@ Göstergeyi görev çubuğundan çıkarıp sürükleyerek ekranda istediğiniz y
 | **Logitech** | Lightspeed, Unifying, Bolt alıcıları; G serisi kulaklıklar; USB/Bluetooth Logitech cihazlar | HID++ (G HUB açıksa yüzde doğrudan G HUB'dan) |
 | **Logitech G435** | G435 kulaklık, iki alıcı sürümü (046D:0ADF ve 046D:0ACB). Eski alıcıda (0ACB) pil 30 dakikada bir okunur ve okuma anında ses ~0,5 sn kesilir (alıcının yazılım kısıtı); menüden kapatılabilir | Alıcı üzerinden "PA" komutları (pil voltajı) |
 | **ZOWIE** | DW / CW serisi kablosuz fareler (U2-DW, EC-DW, S2-DW vb.), alıcı veya kablo | ZOWIE komutu (pil voltajı) |
-| **Razer** | Kablosuz fareler ve klavyeler (Viper, DeathAdder, Basilisk, Naga, Orochi, Cobra, Pro Click, BlackWidow V3/V4 Pro vb.) | Razer kontrol raporu (OpenRazer protokolü) |
+| **Razer** | Kablosuz fareler ve klavyeler (Viper, DeathAdder, Basilisk, Naga, Orochi, Cobra, Pro Click, BlackWidow V3/V4 Pro vb.), Barracuda X kulaklık | Razer kontrol raporu (OpenRazer protokolü); Barracuda X: Airoha köprüsü |
+| **Attack Shark / AJAZZ / Akko** | Rongyuan alıcılı fare ve klavyeler (AJAZZ 2.4G 8K, X68 Pro HE, R3 vb.) | Alıcı durum raporu (F7) |
 | **Corsair** | Slipstream kablosuz fare, klavye ve kulaklıklar (Dark Core, Harpoon, Ironclaw, M75, K57, K70/K100 Wireless, HS80, Virtuoso vb.); Void ailesi kulaklıklar | Bragi protokolü / Void komutu |
 | **SteelSeries** | Arctis 1/7/9/7+, Arctis Nova 3P/5/7/7P/Pro kulaklıklar; Aerox 3/5/9, Prime, Rival 3/650 fareler | SteelSeries komutları |
 | **HyperX** | Cloud II Wireless, Cloud III Wireless, Cloud III S Wireless, Cloud Alpha Wireless, Cloud Alpha 2 Wireless, Cloud Flight | HyperX komutları |
@@ -137,6 +138,12 @@ cd ZETX-BATTERY/src
 SteelSeries komut tabloları [HeadsetControl](https://github.com/Sapd/HeadsetControl) ve [rivalcfg](https://github.com/flozz/rivalcfg) projelerinin belgelediği protokollere dayanır.
 
 ## Sürüm notları
+
+**v1.4.7**
+- **Rongyuan alıcılı klavye ve fareler** (Attack Shark, AJAZZ, Akko, Royuan ve aynı alıcıyı kullanan diğer markalar; VID 3151 ve 87 alıcı kimliği: AJAZZ 2.4G 8K `3151:5007`, Attack Shark X68 Pro HE `3151:5026`, Attack Shark R3 `3151:402D` vb.). Alıcıya 30 saniyede bir yalnızca durum sorusu gönderilir; aynı alıcıya bağlı fare ve klavye ayrı ayrı gösterilir. Protokol: [qu1ncky/BatteryTray](https://github.com/qu1ncky/BatteryTray) (MIT).
+- **Razer Barracuda X** (2022, `1532:0550` ve `1532:0552` alıcıları). Kulaklık pil voltajını bildirir, yüzde bundan hesaplanır; 5 dakikada bir okunur. Protokol: [mehdibouchami/razer-barracuda-x-battery](https://github.com/mehdibouchami/razer-barracuda-x-battery) (MIT).
+- **Göstergenin gidip gelmesi düzeltildi** (ATK X1 vb.): alıcı, fare uyuduğunda veya tek bir paket kaçtığında "kapalı" yanıtı verebiliyor; bilinen yüzde artık alıcı yaklaşık 1 dakika boyunca aynı şeyi söylemeden değişmiyor.
+- Sinowealth yongalı **klavyelere** (Redragon K530 Pro `258A:0049` vb.) artık fare pil komutu gönderilmiyor; bu klavyelerin bilinen bir pil sorgusu yok.
 
 **v1.4.6** ([@Selahattintoy](https://github.com/Selahattintoy)'un katkısı, #3)
 - Görev çubuğuna tıklayınca göstergenin yaklaşık 1 saniye kaybolması giderildi.

@@ -1,4 +1,10 @@
 {
+  "1.4.7": [
+    "Attack Shark, AJAZZ, Akko ve aynı alıcıyı kullanan klavye/fareler desteklendi (AJAZZ 2.4G 8K, Attack Shark X68 Pro HE, R3 vb.).",
+    "Razer Barracuda X kulaklık desteklendi (2.4 GHz alıcı, 5 dakikada bir okunur).",
+    "Pil göstergesinin gidip gelmesi düzeltildi (ATK X1 vb.): uyuyan fare artık hemen \"kapalı\" görünmüyor.",
+    "Redragon K530 Pro gibi klavyelere artık fare komutu gönderilmiyor."
+  ],
   "1.4.6": [
     "Görev çubuğuna tıklayınca göstergenin kısa süre kaybolması giderildi.",
     "Sağ tık menüsü yenilendi: Windows'un koyu/açık temasına uyar, göstergeye doğrudan sağ tıklanır.",

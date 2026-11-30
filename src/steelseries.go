@@ -227,6 +227,7 @@ type ssDev struct {
 	res       ssResult
 	ok        bool
 	fails     int
+	offs      int // "switched off" answers in a row after a level was known
 	misses    int // full rounds without any answer (wired-only or unsupported device)
 	nextTry   time.Time
 }
@@ -247,7 +248,7 @@ func (m *ssMonitor) refresh(hids []hidInfo) {
 		}
 		model, ok := lookupModel(h)
 		if !ok {
-			if h.UsagePage >= 0xFF00 && h.VID != 0x046D {
+			if h.UsagePage >= 0xFF00 && h.VID != 0x046D && !rongyuanReceiver(h.VID, h.PID) {
 				line := fmt.Sprintf("%04X:%04X sayfa=%04X mi=%d giris=%d cikis=%d ozellik=%d %s", h.VID, h.PID, h.UsagePage, ifaceNum(h.Path), h.InLen, h.OutLen, h.FeatLen, h.Product)
 				logf("  taninmayan alici: %s", line)
 				unknown = append(unknown, line)
@@ -341,6 +342,16 @@ func (d *ssDev) read() {
 	for _, i := range order {
 		res, raw, ok := d.query(i)
 		if ok {
+			// A sleeping mouse or one missed radio packet makes some receivers answer "off" for a
+			// moment. The known level stays until the receiver has said so for about a minute.
+			if res.offline && d.ok && !d.res.offline {
+				d.offs++
+				if d.offs < 6 {
+					d.working, d.fails = i, 0
+					return
+				}
+			}
+			d.offs = 0
 			if !d.ok || res != d.res {
 				logf("    %s %s [ham=% X] -> %%%d sarj=%v kapali=%v", d.model.brand, d.model.name, raw, res.pct, res.charging, res.offline)
 			}
@@ -349,7 +360,7 @@ func (d *ssDev) read() {
 		}
 		if d.working == i { // the known-good collection stopped answering
 			d.fails++
-			if d.fails < 3 {
+			if d.fails < 6 {
 				return
 			}
 			d.working = -1
@@ -357,7 +368,7 @@ func (d *ssDev) read() {
 	}
 	if d.ok {
 		d.fails++
-		if d.fails >= 3 {
+		if d.fails >= 6 {
 			d.ok = false
 		}
 	}
@@ -455,11 +466,22 @@ func (m *ssMonitor) devices() (devs []Device, containers map[string]bool) {
 		if src == "" {
 			src = "2.4 GHz alıcı"
 		}
+		slot, hasSlot := slotFor(d.key)
+		if hasSlot {
+			kind = slot.kind
+			if slot.name != "" {
+				name = slot.name
+			}
+		}
 		dev := Device{Key: d.key, Name: name, Kind: kind, Percent: d.res.pct, Charging: d.res.charging, Online: !d.res.offline, Source: src}
 		if d.res.offline {
 			dev.Percent, dev.Charging, dev.Source = -1, false, "kapalı / bağlı değil"
 		}
 		devs = append(devs, dev)
+		if hasSlot && slot.extra != nil && !d.res.offline {
+			x := slot.extra
+			devs = append(devs, Device{Key: d.key + ":2", Name: x.name, Kind: x.kind, Percent: x.res.pct, Online: true, Source: src})
+		}
 	}
 	return
 }
