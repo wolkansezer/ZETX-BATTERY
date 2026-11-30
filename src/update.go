@@ -30,8 +30,8 @@ const (
 
 // releaseNotes are this build's own notes, shown once after an update ("Yenilikler").
 var releaseNotes = []string{
-	"\"Çalışmayan cihazı bildir\" raporu artık Windows'un bildiği Bluetooth cihazlarını da gösterir (bağlı mı, pil bildiriyor mu).",
-	"Bilgisayarın kendi Intel bileşeni artık \"tanınmayan alıcı\" olarak listelenmez.",
+	"ATK N9 Ultra ve N9 Pro kulaklıklar desteklendi (2.4 GHz alıcı). ATK HUB açıkken okunamaz.",
+	"PixArt 8K alıcılı fareler (Incott vb.) için yalnızca dinleyen destek eklendi (deneysel).",
 }
 
 type updateInfo struct {
