@@ -30,10 +30,8 @@ const (
 
 // releaseNotes are this build's own notes, shown once after an update ("Yenilikler").
 var releaseNotes = []string{
-	"Attack Shark, AJAZZ, Akko ve aynı alıcıyı kullanan klavye/fareler desteklendi (AJAZZ 2.4G 8K, Attack Shark X68 Pro HE, R3 vb.).",
-	"Razer Barracuda X kulaklık desteklendi (2.4 GHz alıcı, 5 dakikada bir okunur).",
-	"Pil göstergesinin gidip gelmesi düzeltildi (ATK X1 vb.): uyuyan fare artık hemen \"kapalı\" görünmüyor.",
-	"Redragon K530 Pro gibi klavyelere artık fare komutu gönderilmiyor.",
+	"MageGee Light75 / Light87, Yunzii B87 ve aynı \"Wireless Receiver\" alıcısını (056D:C077) kullanan klavyeler desteklendi.",
+	"Alıcıya 2 dakikada bir sorulur; klavye uykudan uyandırılmaz.",
 }
 
 type updateInfo struct {

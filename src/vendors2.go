@@ -71,6 +71,9 @@ func lookupModel2(h hidInfo) (ssModel, bool) {
 	if m, ok := rongyuanModel(h); ok {
 		return m, true
 	}
+	if m, ok := ichipModel(h); ok {
+		return m, true
+	}
 	switch {
 	case h.VID == vidASUS:
 		if h.UsagePage == 0xFF01 && (h.OutLen == 65 || h.OutLen == 64) {

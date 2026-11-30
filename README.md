@@ -139,6 +139,9 @@ SteelSeries komut tabloları [HeadsetControl](https://github.com/Sapd/HeadsetCon
 
 ## Sürüm notları
 
+**v1.4.8**
+- **MageGee Light75 / Light87, Yunzii B87** ve aynı I-CHIP alıcısını (`056D:C077` "Wireless Receiver") kullanan klavyeler (Ducky OK-M 2.4G, T87 vb.). Alıcı, klavyenin son bağlantısındaki yüzdeyi kendi belleğinden verir; 2 dakikada bir sorulur. Protokol: [jordan-lee-code/yunzii-applet](https://github.com/jordan-lee-code/yunzii-applet) (MIT).
+
 **v1.4.7**
 - **Rongyuan alıcılı klavye ve fareler** (Attack Shark, AJAZZ, Akko, Royuan ve aynı alıcıyı kullanan diğer markalar; VID 3151 ve 87 alıcı kimliği: AJAZZ 2.4G 8K `3151:5007`, Attack Shark X68 Pro HE `3151:5026`, Attack Shark R3 `3151:402D` vb.). Alıcıya 30 saniyede bir yalnızca durum sorusu gönderilir; aynı alıcıya bağlı fare ve klavye ayrı ayrı gösterilir. Protokol: [qu1ncky/BatteryTray](https://github.com/qu1ncky/BatteryTray) (MIT).
 - **Razer Barracuda X** (2022, `1532:0550` ve `1532:0552` alıcıları). Kulaklık pil voltajını bildirir, yüzde bundan hesaplanır; 5 dakikada bir okunur. Protokol: [mehdibouchami/razer-barracuda-x-battery](https://github.com/mehdibouchami/razer-barracuda-x-battery) (MIT).

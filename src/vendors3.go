@@ -191,3 +191,64 @@ func rongyuanQuery(d *ssDev, c hidInfo) (ssResult, []byte, bool) {
 	ssSlotMu.Unlock()
 	return res, raw, ok
 }
+
+// ---------------- I-CHIP keyboard receiver 056D:C077 ("Wireless Receiver") ----------------
+//
+// Shared 2.4 GHz receiver of MageGee Light75 / Light87, Yunzii B87, Ducky OK-M and other
+// keyboards. Vendor collection FF00:0001, 64-byte reports, report ID 0A:
+//
+//	request  0A 05 00 ...            reply  0A 05 ... [14] = level in percent, [15] = volts x 10
+//
+// The receiver answers from its own memory (the level of the keyboard's last connect), so the
+// keyboard itself is not woken. Asked every 2 minutes. Protocol facts: jordan-lee-code/yunzii-applet
+// (MIT), also described by cngksy/wireless-battery.
+
+const (
+	vidIChip = 0x056D
+	pidIChip = 0xC077
+)
+
+func ichipModel(h hidInfo) (ssModel, bool) {
+	if h.VID != vidIChip || h.PID != pidIChip || h.UsagePage != 0xFF00 || h.Usage != 1 || h.InLen < 64 || h.OutLen < 64 {
+		return ssModel{}, false
+	}
+	name := strings.TrimSpace(h.Product)
+	if name == "" || strings.Contains(strings.ToLower(name), "receiver") {
+		name = "2.4G kablosuz klavye"
+	}
+	return ssModel{name: name, brand: "", p: &pIChip, kind: KindKeyboard, kindSet: true}, true
+}
+
+func ichipParse(r []byte) (int, bool) {
+	if len(r) > 14 && r[0] == 0x0A && r[1] == 0x05 && r[14] >= 1 && r[14] <= 100 {
+		return int(r[14]), true
+	}
+	return 0, false
+}
+
+func ichipRead(c hidInfo) (ssResult, []byte, bool) {
+	t, err := newTransport("", 0, 0, c.Path, c.InLen, c.OutLen)
+	if err != nil {
+		return ssResult{}, nil, false
+	}
+	defer t.Close()
+	out := make([]byte, c.OutLen)
+	out[0], out[1] = 0x0A, 0x05
+	t.drain()
+	if t.write(t.long, out) != nil {
+		return ssResult{}, nil, false
+	}
+	pct := 0
+	r, ok := t.recv(500*time.Millisecond, func(r []byte) bool {
+		v, ok := ichipParse(r)
+		pct = v
+		return ok
+	})
+	if !ok {
+		return ssResult{}, nil, false
+	}
+	return ssResult{pct: pct}, r[:16], true
+}
+
+var pIChip = ssProto{kind: KindKeyboard, iface: -1, page: 0xFF00, noTransport: true,
+	query: g435Throttled(ichipRead, 2*time.Minute, 2*time.Minute, 2*time.Minute, nil)}
