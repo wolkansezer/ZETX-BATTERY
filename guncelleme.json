@@ -1,4 +1,8 @@
 {
+  "1.4.9": [
+    "\"Çalışmayan cihazı bildir\" raporu artık Windows'un bildiği Bluetooth cihazlarını da gösterir (bağlı mı, pil bildiriyor mu).",
+    "Bilgisayarın kendi Intel bileşeni artık \"tanınmayan alıcı\" olarak listelenmez."
+  ],
   "1.4.8": [
     "MageGee Light75 / Light87, Yunzii B87 ve aynı \"Wireless Receiver\" alıcısını (056D:C077) kullanan klavyeler desteklendi.",
     "Alıcıya 2 dakikada bir sorulur; klavye uykudan uyandırılmaz."

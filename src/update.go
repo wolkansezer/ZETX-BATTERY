@@ -30,8 +30,8 @@ const (
 
 // releaseNotes are this build's own notes, shown once after an update ("Yenilikler").
 var releaseNotes = []string{
-	"MageGee Light75 / Light87, Yunzii B87 ve aynı \"Wireless Receiver\" alıcısını (056D:C077) kullanan klavyeler desteklendi.",
-	"Alıcıya 2 dakikada bir sorulur; klavye uykudan uyandırılmaz.",
+	"\"Çalışmayan cihazı bildir\" raporu artık Windows'un bildiği Bluetooth cihazlarını da gösterir (bağlı mı, pil bildiriyor mu).",
+	"Bilgisayarın kendi Intel bileşeni artık \"tanınmayan alıcı\" olarak listelenmez.",
 }
 
 type updateInfo struct {

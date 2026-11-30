@@ -37,6 +37,15 @@ var (
 	pGlobalUnlock     = kernel32.NewProc("GlobalUnlock")
 )
 
+// btSeen: the Bluetooth devices Windows knows, as of the last full scan (for the report).
+var btSeen []string
+
+func setBTSeen(list []string) {
+	unknownMu.Lock()
+	btSeen = list
+	unknownMu.Unlock()
+}
+
 func setUnknownReceivers(list []string) {
 	seen := map[string]bool{}
 	var out []string
@@ -83,6 +92,19 @@ func (a *App) buildReport() string {
 	for i, l := range unk {
 		if i == 25 {
 			fmt.Fprintf(&b, "  ... ve %d tane daha (tanilama.txt dosyasında)\n", len(unk)-25)
+			break
+		}
+		b.WriteString("  " + l + "\n")
+	}
+	unknownMu.Lock()
+	bt := append([]string{}, btSeen...)
+	unknownMu.Unlock()
+	b.WriteString("\nWindows'un bildiği Bluetooth cihazları:\n")
+	if len(bt) == 0 {
+		b.WriteString("  (yok)\n")
+	}
+	for i, l := range bt {
+		if i == 20 {
 			break
 		}
 		b.WriteString("  " + l + "\n")

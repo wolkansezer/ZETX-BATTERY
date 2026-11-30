@@ -12,7 +12,7 @@ import (
 )
 
 const appName = "ZETX BATTERY"
-const appVersion = "1.4.8"
+const appVersion = "1.4.9"
 
 type CachedDev struct {
 	Name    string    `json:"name"`

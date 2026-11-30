@@ -139,6 +139,10 @@ SteelSeries komut tabloları [HeadsetControl](https://github.com/Sapd/HeadsetCon
 
 ## Sürüm notları
 
+**v1.4.9**
+- "Çalışmayan cihazı bildir" raporu ve tanılama dosyası artık Windows'un bildiği Bluetooth cihazlarını da listeler (ad, bağlı mı, pil bildiriyor mu, tür). Bluetooth ile bağlı olup görünmeyen cihazların nedeni böylece tek rapordan anlaşılır.
+- Bilgisayarın kendi Intel bileşeni (`8087:…`) artık "tanınmayan alıcı" olarak listelenmez.
+
 **v1.4.8**
 - **MageGee Light75 / Light87, Yunzii B87** ve aynı I-CHIP alıcısını (`056D:C077` "Wireless Receiver") kullanan klavyeler (Ducky OK-M 2.4G, T87 vb.). Alıcı, klavyenin son bağlantısındaki yüzdeyi kendi belleğinden verir; 2 dakikada bir sorulur. Protokol: [jordan-lee-code/yunzii-applet](https://github.com/jordan-lee-code/yunzii-applet) (MIT).
 

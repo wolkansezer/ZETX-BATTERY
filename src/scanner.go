@@ -120,6 +120,49 @@ func FullScan(mon *lgMonitor, ss *ssMonitor) (other []Device) {
 		logf("  %s pil: %s %%%d", src, name, pct)
 	}
 
+	// Diagnostics: every Bluetooth device Windows knows, with what decides whether it is shown.
+	var btLines []string
+	for _, c := range conts {
+		if !c.HasBT {
+			continue
+		}
+		yn := func(b bool) string {
+			if b {
+				return "evet"
+			}
+			return "hayir"
+		}
+		conn := "bilinmiyor"
+		if c.HasConn {
+			conn = yn(c.Connected)
+		}
+		batt := "yok"
+		if c.BtBattery >= 0 {
+			batt = fmt.Sprintf("%%%d", c.BtBattery)
+		}
+		kinds := ""
+		for _, k := range []struct {
+			on bool
+			n  string
+		}{{c.Kbd, "klavye"}, {c.Mouse, "mouse"}, {c.Audio, "ses"}} {
+			if k.on {
+				kinds += k.n + " "
+			}
+		}
+		if kinds == "" {
+			kinds = "- "
+		}
+		cod := "-"
+		if c.HasCoD {
+			cod = fmt.Sprintf("%06X", c.CoD)
+		}
+		line := fmt.Sprintf("%s | bagli=%s | pil=%s | tur=%s| sinif=%s", c.bestName(), conn, batt, kinds, cod)
+		btLines = append(btLines, line)
+		logf("  bluetooth: %s", line)
+	}
+	sort.Strings(btLines)
+	setBTSeen(btLines)
+
 	// 1) Battery level Windows already keeps for Bluetooth devices (no radio traffic at all).
 	for id, c := range conts {
 		if c.BtBattery >= 0 && (!c.HasConn || c.Connected) {
