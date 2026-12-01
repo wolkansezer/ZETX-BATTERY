@@ -241,7 +241,16 @@ func newSsMonitor() *ssMonitor { return &ssMonitor{devs: map[string]*ssDev{}} }
 func (m *ssMonitor) refresh(hids []hidInfo) {
 	found := map[string]*ssDev{}
 	var unknown []string
-	defer func() { setUnknownReceivers(unknown) }()
+	others := map[string]bool{}
+	defer func() {
+		setUnknownReceivers(unknown)
+		var o []string
+		for l := range others {
+			o = append(o, l)
+		}
+		sort.Strings(o)
+		setOtherHID(o)
+	}()
 	for _, h := range hids {
 		if h.BT { // vendor protocols below are for 2.4 GHz receivers and cables only
 			continue
@@ -252,6 +261,9 @@ func (m *ssMonitor) refresh(hids []hidInfo) {
 				line := fmt.Sprintf("%04X:%04X sayfa=%04X mi=%d giris=%d cikis=%d ozellik=%d %s", h.VID, h.PID, h.UsagePage, ifaceNum(h.Path), h.InLen, h.OutLen, h.FeatLen, h.Product)
 				logf("  taninmayan alici: %s", line)
 				unknown = append(unknown, line)
+			} else if h.UsagePage < 0xFF00 && h.VID != 0x046D && h.VID != 0x8087 {
+				// receivers without a vendor page (some only use standard pages) for the report
+				others[fmt.Sprintf("%04X:%04X %s", h.VID, h.PID, strings.TrimSpace(h.Product))] = true
 			}
 			continue
 		}

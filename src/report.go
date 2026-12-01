@@ -46,6 +46,14 @@ func setBTSeen(list []string) {
 	unknownMu.Unlock()
 }
 
+var otherHID []string
+
+func setOtherHID(list []string) {
+	unknownMu.Lock()
+	otherHID = list
+	unknownMu.Unlock()
+}
+
 func setUnknownReceivers(list []string) {
 	seen := map[string]bool{}
 	var out []string
@@ -92,6 +100,19 @@ func (a *App) buildReport() string {
 	for i, l := range unk {
 		if i == 25 {
 			fmt.Fprintf(&b, "  ... ve %d tane daha (tanilama.txt dosyasında)\n", len(unk)-25)
+			break
+		}
+		b.WriteString("  " + l + "\n")
+	}
+	unknownMu.Lock()
+	oh := append([]string{}, otherHID...)
+	unknownMu.Unlock()
+	b.WriteString("\nDiğer USB cihazları (VID:PID):\n")
+	if len(oh) == 0 {
+		b.WriteString("  (yok)\n")
+	}
+	for i, l := range oh {
+		if i == 20 {
 			break
 		}
 		b.WriteString("  " + l + "\n")

@@ -139,6 +139,10 @@ SteelSeries komut tabloları [HeadsetControl](https://github.com/Sapd/HeadsetCon
 
 ## Sürüm notları
 
+**v1.4.12**
+- **Xenta alıcılı fareler** (`1D57:FA60`, 8K alıcı `1D57:FA65`): Attack Shark R1, X6, X11, X3, V3, X8 serileri, FURYCUBE, Delux, Inphic, MAMBASNAKE. Alıcıya hiçbir şey gönderilmez; farenin yaklaşık 2 saniyede bir kendiliğinden gönderdiği pil raporu dinlenir. R1 / X6 yüzdeyi 10'luk adımlarla bildirir. Protokol: [daeoxide/attackshark-battery-windows](https://github.com/daeoxide/attackshark-battery-windows), [qu1ncky/BatteryTray](https://github.com/qu1ncky/BatteryTray) (MIT).
+- "Çalışmayan cihazı bildir" raporuna "Diğer USB cihazları" bölümü eklendi: özel (üreticiye ait) kanalı olmayan alıcılar önceki raporlarda hiç görünmüyordu.
+
 **v1.4.11**
 - **Rampage Zenith Pro** (`260D:1114`, `260D:1143`). Program bu fareyi tanıyor ama pil sorusunu yanlış yöntemle (özellik raporu olarak) gönderiyordu; artık Compx çıkış raporuyla soruluyor. Aynı düzeltme **DAREU A950 Wing / A950 Air, CM610 MAX ve AE6 V2** için de geçerli.
 

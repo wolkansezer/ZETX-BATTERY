@@ -30,8 +30,8 @@ const (
 
 // releaseNotes are this build's own notes, shown once after an update ("Yenilikler").
 var releaseNotes = []string{
-	"Rampage Zenith Pro fare desteklendi (2.4 GHz alıcı ve kablo).",
-	"DAREU A950 Wing / A950 Air, CM610 MAX ve AE6 V2 fareler artık doğru yöntemle okunuyor.",
+	"Attack Shark R1 / X6 / X11 / X3 / V3 / X8 ve aynı alıcıyı kullanan FURYCUBE, Delux, Inphic fareler için dinleme desteği eklendi.",
+	"\"Çalışmayan cihazı bildir\" raporu artık özel kanalı olmayan alıcıları da listeler.",
 }
 
 type updateInfo struct {

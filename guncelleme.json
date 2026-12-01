@@ -1,4 +1,8 @@
 {
+  "1.4.12": [
+    "Attack Shark R1 / X6 / X11 / X3 / V3 / X8 ve aynı alıcıyı kullanan FURYCUBE, Delux, Inphic fareler için dinleme desteği eklendi.",
+    "\"Çalışmayan cihazı bildir\" raporu artık özel kanalı olmayan alıcıları da listeler."
+  ],
   "1.4.11": [
     "Rampage Zenith Pro fare desteklendi (2.4 GHz alıcı ve kablo).",
     "DAREU A950 Wing / A950 Air, CM610 MAX ve AE6 V2 fareler artık doğru yöntemle okunuyor."

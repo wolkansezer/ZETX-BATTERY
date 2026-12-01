@@ -176,3 +176,133 @@ var pPixart = ssProto{kind: KindMouse, iface: -1, page: 0xFF05, passive: true,
 		}
 		return ssResult{}, nil, false
 	}}
+
+// ---------------- Xenta 2.4 GHz receivers 1D57:FA60 / FA65 ----------------
+//
+// Attack Shark (X11, X3, X6, R1, V3, X8 ...), FURYCUBE, Delux, Inphic, MAMBASNAKE and IO mice.
+// Nothing is ever sent: about every 2 s the mouse pushes a 5-byte input report on the receiver's
+// collection with usage page 000A (one firmware of the 8K receiver: FF00:0001):
+//
+//	03 MM 40 ST LL    MM model code, 40 (or 41 / 43) = battery frame,
+//	                  ST 01 = on battery with LL = percent, 02 / 03 = on external power
+//	code 10 (X6 / R1): ST is the DPI stage and LL the level in tens
+//
+// Every link-up starts with one false "100%" frame, so a level counts once two frames in a row
+// agree. Only known model codes are read. Protocol facts: daeoxide/attackshark-battery-windows,
+// OpenMouse mouse-protocol, qu1ncky/BatteryTray (MIT).
+
+const vidXenta = 0x1D57
+
+var xentaPIDs = map[uint16]bool{0xFA60: true, 0xFA65: true, 0xFA55: true, 0x2155: true, 0xFA71: true, 0x2126: true, 0x2015: true}
+
+// xentaCodes: model code -> brand; codes seen on real mice and in the brands' common web driver.
+var xentaCodes = map[byte]string{
+	0x55: "Attack Shark", 0x4E: "Attack Shark", 0xE5: "Attack Shark", 0x10: "Attack Shark", 0x07: "Attack Shark",
+	0x08: "Attack Shark", 0x24: "Attack Shark", 0x01: "Attack Shark", 0x4D: "Attack Shark", 0x85: "Attack Shark",
+	0xB1: "Attack Shark", 0xBE: "Attack Shark", 0x02: "Attack Shark", 0x06: "Attack Shark", 0xEA: "Attack Shark",
+	0x0E: "Attack Shark", 0x20: "Delux", 0x30: "Delux", 0x50: "Delux", 0x3D: "Delux", 0x73: "Inphic", 0x74: "Inphic",
+	0x95: "Inphic", 0x41: "Inphic", 0x92: "Inphic", 0x42: "Inphic", 0x90: "Inphic", 0x93: "Inphic", 0x99: "Inphic",
+	0x66: "FURYCUBE", 0x05: "FURYCUBE", 0xC2: "FURYCUBE", 0xC3: "FURYCUBE", 0xC9: "FURYCUBE", 0x77: "FURYCUBE",
+	0x9F: "FURYCUBE", 0x47: "IO Nova", 0xBC: "MAMBASNAKE",
+}
+
+func xentaModel(h hidInfo) (ssModel, bool) {
+	if h.VID != vidXenta || !xentaPIDs[h.PID] || h.InLen < 5 {
+		return ssModel{}, false
+	}
+	if h.UsagePage != 0x000A && !(h.PID == 0xFA65 && h.UsagePage == 0xFF00 && h.Usage == 1) {
+		return ssModel{}, false
+	}
+	return ssModel{name: "2.4G kablosuz mouse", brand: "", p: &pXenta, kind: KindMouse, kindSet: true}, true
+}
+
+// xentaParse: ok = a battery frame of a known model. pct 0 = no level in this frame.
+func xentaParse(r []byte) (code byte, pct int, onPower, ok bool) {
+	if len(r) < 5 || r[0] != 0x03 || (r[2] != 0x40 && r[2] != 0x41 && r[2] != 0x43) {
+		return
+	}
+	code = r[1]
+	if _, known := xentaCodes[code]; !known {
+		return
+	}
+	st, lv := r[3], int(r[4])
+	if code == 0x10 { // level in tens, no charging state
+		if lv > 10 {
+			return
+		}
+		return code, lv * 10, false, true
+	}
+	switch {
+	case st == 0x01 && lv <= 100:
+		if (code == 0x24 || code == 0x85) && lv <= 10 {
+			lv = 0 // may be tens: not proven for these two
+		}
+		return code, lv, false, true
+	case st == 0x02 || st == 0x03:
+		return code, 0, true, true
+	}
+	return
+}
+
+type xentaState struct {
+	have    bool
+	res     ssResult
+	prev    [5]byte
+	hasPrev bool
+	logged  map[byte]bool
+}
+
+var xentaStates = map[string]*xentaState{}
+
+var pXenta = ssProto{kind: KindMouse, iface: -1, page: 0x000A, passive: true,
+	query: func(d *ssDev, c hidInfo) (ssResult, []byte, bool) {
+		st := xentaStates[d.key]
+		if st == nil {
+			st = &xentaState{logged: map[byte]bool{}}
+			xentaStates[d.key] = st
+		}
+		var seen []byte
+		for {
+			raw, ok := d.t.recv(time.Millisecond, func([]byte) bool { return true })
+			if !ok {
+				break
+			}
+			if len(raw) < 5 || raw[0] != 0x03 {
+				continue
+			}
+			code, pct, onPower, ok := xentaParse(raw)
+			if !ok {
+				if (raw[2] == 0x40 || raw[2] == 0x41 || raw[2] == 0x43) && !st.logged[raw[1]] {
+					st.logged[raw[1]] = true
+					logf("    Xenta alici: bilinmeyen model kodu, cerceve % X", raw[:5])
+				}
+				continue
+			}
+			var cur [5]byte
+			copy(cur[:], raw[:5])
+			agree := st.hasPrev && st.prev == cur
+			st.prev, st.hasPrev = cur, true
+			if !agree {
+				continue
+			}
+			switch {
+			case onPower:
+				if !st.have {
+					st.res = ssResult{pct: -1}
+				}
+				st.res.charging, st.have = true, true
+			case pct > 0:
+				st.res, st.have = ssResult{pct: pct}, true
+			default:
+				continue
+			}
+			seen = append([]byte{}, raw[:5]...)
+			ssSlotMu.Lock()
+			ssSlots[d.key] = ssSlot{kind: KindMouse, name: xentaCodes[code] + " mouse"}
+			ssSlotMu.Unlock()
+		}
+		if st.have {
+			return st.res, seen, true
+		}
+		return ssResult{}, nil, false
+	}}

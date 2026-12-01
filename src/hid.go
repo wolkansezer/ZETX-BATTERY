@@ -280,6 +280,9 @@ func newTransport(shortPath string, sIn, sOut int, longPath string, lIn, lOut in
 			return nil
 		}
 		h, err := openHID(p, windows.GENERIC_READ|windows.GENERIC_WRITE, true)
+		if err != nil && out == 0 { // a collection that is only listened to
+			h, err = openHID(p, windows.GENERIC_READ, true)
+		}
 		if err != nil {
 			return nil
 		}
