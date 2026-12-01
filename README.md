@@ -139,6 +139,9 @@ SteelSeries komut tabloları [HeadsetControl](https://github.com/Sapd/HeadsetCon
 
 ## Sürüm notları
 
+**v1.4.11**
+- **Rampage Zenith Pro** (`260D:1114`, `260D:1143`). Program bu fareyi tanıyor ama pil sorusunu yanlış yöntemle (özellik raporu olarak) gönderiyordu; artık Compx çıkış raporuyla soruluyor. Aynı düzeltme **DAREU A950 Wing / A950 Air, CM610 MAX ve AE6 V2** için de geçerli.
+
 **v1.4.10**
 - **ATK N9 Ultra / N9 Pro** kulaklıklar (`373B:1204`, `373B:11CB`). Alıcının seri portu üzerinden, ATK HUB'ın yaptığı gibi dakikada bir okunur; ATK HUB açıkken port meşgul olduğu için okunamaz. Protokol: [ibroxiim/atk-n9-mac](https://github.com/ibroxiim/atk-n9-mac), [qu1ncky/BatteryTray](https://github.com/qu1ncky/BatteryTray) (MIT).
 - **PixArt 8K alıcısı** (`093A:522C`, Incott fareler vb.): hiçbir şey gönderilmez, farenin kullanılırken kendi gönderdiği pil raporu dinlenir (deneysel). Aynı alıcı kimliğini kullanan bazı markalar bu raporu yalnızca kendi yazılımına gönderir; onlar görünmez.

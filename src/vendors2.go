@@ -119,6 +119,19 @@ func lookupModel2(h hidInfo) (ssModel, bool) {
 			name = "2.4G kablosuz klavye"
 		}
 		return ssModel{name: name, brand: "", p: &pCompxKbd, kind: kindOf(KindKeyboard), kindSet: true}, true
+	case h.VID == vidDareu && dareuOutputPIDs[h.PID]:
+		// DAREU-made mice that take the Compx frame as an output report on a 17/17 vendor
+		// collection (not as a feature report like the EM901X). Other collections are left alone.
+		if h.UsagePage >= 0xFF00 && h.OutLen == 17 && h.InLen == 17 {
+			brand := "Dareu"
+			if h.PID == 0x1114 || h.PID == 0x1143 {
+				name, brand = "Zenith Pro", "Rampage"
+			} else if name == "" {
+				name = "2.4 GHz mouse"
+			}
+			return ssModel{name: name, brand: brand, p: &pCompx, kind: KindMouse, kindSet: true}, true
+		}
+		return ssModel{}, false
 	case compxFeatVendor(h.VID) && h.UsagePage >= 0xFF00 && h.FeatLen == 17 && h.OutLen != 17:
 		if name == "" {
 			name = "2.4 GHz mouse"
@@ -141,6 +154,11 @@ func lookupModel2(h hidInfo) (ssModel, bool) {
 	}
 	return ssModel{}, false
 }
+
+// dareuOutputPIDs: Rampage Zenith Pro (receiver 1114, 1143), DAREU A950 Wing (1154, 1196),
+// A950 Air (1175, 1193), CM610 MAX (1156), AE6 V2 (1261). IDs from qu1ncky/BatteryTray,
+// Fan4Metal/mouse_tray (MIT) and the device lists of BatteryHub.
+var dareuOutputPIDs = map[uint16]bool{0x1114: true, 0x1143: true, 0x1154: true, 0x1196: true, 0x1175: true, 0x1193: true, 0x1156: true, 0x1261: true}
 
 func compxBrand(vid uint16, name string) string {
 	n := strings.ToLower(name)

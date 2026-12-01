@@ -30,8 +30,8 @@ const (
 
 // releaseNotes are this build's own notes, shown once after an update ("Yenilikler").
 var releaseNotes = []string{
-	"ATK N9 Ultra ve N9 Pro kulaklıklar desteklendi (2.4 GHz alıcı). ATK HUB açıkken okunamaz.",
-	"PixArt 8K alıcılı fareler (Incott vb.) için yalnızca dinleyen destek eklendi (deneysel).",
+	"Rampage Zenith Pro fare desteklendi (2.4 GHz alıcı ve kablo).",
+	"DAREU A950 Wing / A950 Air, CM610 MAX ve AE6 V2 fareler artık doğru yöntemle okunuyor.",
 }
 
 type updateInfo struct {
