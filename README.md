@@ -139,6 +139,10 @@ SteelSeries komut tabloları [HeadsetControl](https://github.com/Sapd/HeadsetCon
 
 ## Sürüm notları
 
+**v1.4.14**
+- **Razer BlackShark V3** (`1532:057A`): Synapse'in gönderdiği salt okuma istekleriyle (rapor `02`, komut `21` pil, `2A` şarj). Kulaklık sık sorulunca 2.4 GHz bağlantısını kopardığı için **5 dakikada bir** okunur; yüzde birkaç dakika geriden gelebilir.
+- Aynı protokolle **Razer BlackShark V2 HyperSpeed**, **Kraken V4**, **Kraken V4 Pro** ve **Kraken Kitty V3 Pro** (dakikada bir). Protokol: [qu1ncky/BatteryTray](https://github.com/qu1ncky/BatteryTray) (MIT), OpenRazer.
+
 **v1.4.13**
 - **MCHOSE V9 Pro** kulaklık (`291D:385D`, C-Media alıcısı), ayrıca aynı isteği kullanan **MCHOSE X9** (`3837:6045`) ve **FIFINE HT6** (`3142:00C3`). Üreticinin M HUB programının sorduğu durum isteği (`55 65 01`) dakikada bir gönderilir; yüzde ve şarj durumu gösterilir. Protokol: [qu1ncky/BatteryTray](https://github.com/qu1ncky/BatteryTray) (MIT).
 

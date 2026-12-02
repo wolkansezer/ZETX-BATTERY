@@ -47,6 +47,9 @@ func lookupModel(h hidInfo) (ssModel, bool) {
 		if m, ok := barracudaModel(h); ok {
 			return m, true
 		}
+		if m, ok := razerAudioModel(h); ok {
+			return m, true
+		}
 		// Every Razer device with the 90-byte control feature report understands the
 		// battery query; wired-only devices simply answer "not supported".
 		if h.FeatLen == 91 {

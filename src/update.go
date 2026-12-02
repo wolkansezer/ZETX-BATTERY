@@ -30,7 +30,8 @@ const (
 
 // releaseNotes are this build's own notes, shown once after an update ("Yenilikler").
 var releaseNotes = []string{
-	"MCHOSE V9 Pro kulaklık desteklendi (2.4 GHz alıcı ve kablo). Aynı yöntemle MCHOSE X9 ve FIFINE HT6 de eklendi.",
+	"Razer BlackShark V3 kulaklık desteklendi (2.4 GHz alıcı). Bağlantıyı bozmamak için 5 dakikada bir okunur.",
+	"Razer BlackShark V2 HyperSpeed, Kraken V4, Kraken V4 Pro ve Kraken Kitty V3 Pro kulaklıklar da eklendi.",
 }
 
 type updateInfo struct {
