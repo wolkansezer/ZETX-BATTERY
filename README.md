@@ -139,6 +139,9 @@ SteelSeries komut tabloları [HeadsetControl](https://github.com/Sapd/HeadsetCon
 
 ## Sürüm notları
 
+**v1.4.13**
+- **MCHOSE V9 Pro** kulaklık (`291D:385D`, C-Media alıcısı), ayrıca aynı isteği kullanan **MCHOSE X9** (`3837:6045`) ve **FIFINE HT6** (`3142:00C3`). Üreticinin M HUB programının sorduğu durum isteği (`55 65 01`) dakikada bir gönderilir; yüzde ve şarj durumu gösterilir. Protokol: [qu1ncky/BatteryTray](https://github.com/qu1ncky/BatteryTray) (MIT).
+
 **v1.4.12**
 - **Xenta alıcılı fareler** (`1D57:FA60`, 8K alıcı `1D57:FA65`): Attack Shark R1, X6, X11, X3, V3, X8 serileri, FURYCUBE, Delux, Inphic, MAMBASNAKE. Alıcıya hiçbir şey gönderilmez; farenin yaklaşık 2 saniyede bir kendiliğinden gönderdiği pil raporu dinlenir. R1 / X6 yüzdeyi 10'luk adımlarla bildirir. Protokol: [daeoxide/attackshark-battery-windows](https://github.com/daeoxide/attackshark-battery-windows), [qu1ncky/BatteryTray](https://github.com/qu1ncky/BatteryTray) (MIT).
 - "Çalışmayan cihazı bildir" raporuna "Diğer USB cihazları" bölümü eklendi: özel (üreticiye ait) kanalı olmayan alıcılar önceki raporlarda hiç görünmüyordu.

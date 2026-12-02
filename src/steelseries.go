@@ -257,7 +257,7 @@ func (m *ssMonitor) refresh(hids []hidInfo) {
 		}
 		model, ok := lookupModel(h)
 		if !ok {
-			if h.UsagePage >= 0xFF00 && h.VID != 0x046D && !rongyuanReceiver(h.VID, h.PID) && h.VID != 0x8087 && !(h.VID == vidIChip && h.PID == pidIChip) {
+			if h.UsagePage >= 0xFF00 && h.VID != 0x046D && !rongyuanReceiver(h.VID, h.PID) && h.VID != 0x8087 && !(h.VID == vidIChip && h.PID == pidIChip) && !c5565Known(h.VID, h.PID) {
 				line := fmt.Sprintf("%04X:%04X sayfa=%04X mi=%d giris=%d cikis=%d ozellik=%d %s", h.VID, h.PID, h.UsagePage, ifaceNum(h.Path), h.InLen, h.OutLen, h.FeatLen, h.Product)
 				logf("  taninmayan alici: %s", line)
 				unknown = append(unknown, line)

@@ -30,8 +30,7 @@ const (
 
 // releaseNotes are this build's own notes, shown once after an update ("Yenilikler").
 var releaseNotes = []string{
-	"Attack Shark R1 / X6 / X11 / X3 / V3 / X8 ve aynı alıcıyı kullanan FURYCUBE, Delux, Inphic fareler için dinleme desteği eklendi.",
-	"\"Çalışmayan cihazı bildir\" raporu artık özel kanalı olmayan alıcıları da listeler.",
+	"MCHOSE V9 Pro kulaklık desteklendi (2.4 GHz alıcı ve kablo). Aynı yöntemle MCHOSE X9 ve FIFINE HT6 de eklendi.",
 }
 
 type updateInfo struct {
