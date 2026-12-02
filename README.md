@@ -139,6 +139,9 @@ SteelSeries komut tabloları [HeadsetControl](https://github.com/Sapd/HeadsetCon
 
 ## Sürüm notları
 
+**v1.4.15**
+- **"2255" alıcılı fareler** (`A8A5:2255`, kablo `A8A4:2255`): Smailwolf RS6, AJAZZ AJ139 V2 MC, K-Snake X11, Noir M2-NEX, MCHOSE G7 Pro vb.; ayrıca **MCHOSE G3 V2** (`3837:4245`, kablo `3837:418C`). Pil isteği `55 30 A5 …` (iki biçim denenir, yanıt veren hatırlanır). Protokol: [qu1ncky/BatteryTray](https://github.com/qu1ncky/BatteryTray), [ajazz-aj139-macos](https://github.com/werquess/ajazz-aj139-macos) (MIT).
+
 **v1.4.14**
 - **Razer BlackShark V3** (`1532:057A`): Synapse'in gönderdiği salt okuma istekleriyle (rapor `02`, komut `21` pil, `2A` şarj). Kulaklık sık sorulunca 2.4 GHz bağlantısını kopardığı için **5 dakikada bir** okunur; yüzde birkaç dakika geriden gelebilir.
 - Aynı protokolle **Razer BlackShark V2 HyperSpeed**, **Kraken V4**, **Kraken V4 Pro** ve **Kraken Kitty V3 Pro** (dakikada bir). Protokol: [qu1ncky/BatteryTray](https://github.com/qu1ncky/BatteryTray) (MIT), OpenRazer.

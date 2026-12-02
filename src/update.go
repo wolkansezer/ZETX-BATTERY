@@ -30,8 +30,8 @@ const (
 
 // releaseNotes are this build's own notes, shown once after an update ("Yenilikler").
 var releaseNotes = []string{
-	"Razer BlackShark V3 kulaklık desteklendi (2.4 GHz alıcı). Bağlantıyı bozmamak için 5 dakikada bir okunur.",
-	"Razer BlackShark V2 HyperSpeed, Kraken V4, Kraken V4 Pro ve Kraken Kitty V3 Pro kulaklıklar da eklendi.",
+	"Smailwolf RS6, AJAZZ AJ139 V2 MC, K-Snake X11, MCHOSE G7 Pro ve aynı \"USB Receiver\" alıcısını (A8A5:2255) kullanan fareler desteklendi.",
+	"MCHOSE G3 V2 fare de eklendi.",
 }
 
 type updateInfo struct {

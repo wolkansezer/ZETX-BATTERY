@@ -74,6 +74,9 @@ func lookupModel2(h hidInfo) (ssModel, bool) {
 	if m, ok := c5565Model(h); ok {
 		return m, true
 	}
+	if m, ok := aj2255Model(h); ok {
+		return m, true
+	}
 	if m, ok := ichipModel(h); ok {
 		return m, true
 	}
