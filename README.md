@@ -164,6 +164,11 @@ SteelSeries komut tabloları [HeadsetControl](https://github.com/Sapd/HeadsetCon
 
 ## Sürüm notları
 
+**v1.6.0**
+- **Renk ve efekt** menüsü: pil simgeleri ve yüzdeler için varsayılan renk, pil seviyesine göre renk (%50 üstü yeşil, %21–50 sarı, %20 ve altı kırmızı), 8 sabit renk (turuncu, kırmızı, yeşil, mavi, mor, pembe, sarı, camgöbeği) veya **RGB renk döngüsü** (cihazlar arasında akan gökkuşağı).
+- **Efektler:** nefes (2,4 saniyede bir yavaşça söner ve yanar) ve yanıp sönme. "Efekt yalnızca pil düşükken" seçilirse yalnızca pili düşük cihaz yanıp söner.
+- Animasyon yalnızca RGB veya efekt açıkken çalışır (saniyede 20 kare); tam ekran oyunda çizim durur. Gizli simgeler modunda renkler görünmez.
+
 **v1.5.1**
 - **Corsair HS80 MAX Wireless** (`1B1C:0A97`), **VOID WIRELESS V2** (`1B1C:2A08`), **VIRTUOSO MAX WIRELESS** (`1B1C:2A02`): alıcı ve kulaklık uyandırıldıktan sonra Bragi özelliği `0x0F` okunur. Protokol: [HeadsetControl](https://github.com/Sapd/HeadsetControl) (corsair_void_v2w).
 - **XInput oyun kolları:** Windows'un `XInputGetBatteryInformation` ile bildirdiği seviye (4 kademe, yaklaşık yüzde). Bluetooth'tan zaten görünen kol varsa tekrar eklenmez.

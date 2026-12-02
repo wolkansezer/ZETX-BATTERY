@@ -96,6 +96,11 @@ type renderOpts struct {
 	Shadow    bool
 	Clock     bool
 	Threshold int
+	ColorMode string  // "", "level", "custom", "rgb"
+	Color     string  // hex for "custom"
+	Effect    string  // "", "breath", "blink"
+	EffectLow bool    // effect only on low-battery devices
+	Phase     float64 // seconds, drives the animations
 }
 
 func fx(f float64) fixed.Int26_6 { return fixed.Int26_6(math.Round(f * 64)) }
@@ -214,12 +219,15 @@ func renderBar(fs *fontSet, devs []Device, o renderOpts) *image.RGBA {
 			x += gap
 		}
 		d := it.dev
-		col := fg
+		col := iconColor(o, d, i, fg)
+		lowNow := d.Percent >= 0 && !d.Charging && ((o.Threshold > 0 && d.Percent <= o.Threshold) || (o.Threshold == 0 && d.Percent <= 20))
 		if o.Threshold > 0 && d.Percent >= 0 && d.Percent <= o.Threshold && !d.Charging {
 			col = low
 		}
 		if !d.Online {
 			col = dim(fg)
+		} else {
+			col = withAlpha(col, effectAlpha(o, lowNow))
 		}
 		// icon
 		iconBottom := mid + 7*s

@@ -12,7 +12,7 @@ import (
 )
 
 const appName = "ZETX BATTERY"
-const appVersion = "1.5.1"
+const appVersion = "1.6.0"
 
 type CachedDev struct {
 	Name    string    `json:"name"`
@@ -42,6 +42,10 @@ type Settings struct {
 	NoUpdateCheck bool                 `json:"noUpdateCheck"` // true = don't look for new versions
 	UpdateSeen    string               `json:"updateSeen"`    // newest version already announced
 	LastVersion   string               `json:"lastVersion"`   // version that ran last (for "Yenilikler")
+	ColorMode     string               `json:"colorMode"`     // "", "level", "custom", "rgb"
+	Color         string               `json:"color"`         // hex for "custom"
+	Effect        string               `json:"effect"`        // "", "breath", "blink"
+	EffectLow     bool                 `json:"effectLow"`     // effect only while the battery is low
 	Lang          string               `json:"lang"`          // "" = Windows language, else tr/en/de/es/fr/ru/pt
 }
 

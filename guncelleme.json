@@ -1,4 +1,14 @@
 {
+  "1.6.0": [
+    "Pil simgelerine renk: varsayılan, pil seviyesine göre (yeşil / sarı / kırmızı), 8 sabit renk veya RGB renk döngüsü. Sağ tık → Renk ve efekt.",
+    "Efektler: nefes (yavaşça yanıp söner) ve yanıp sönme. İstersen yalnızca pil düşükken çalışır.",
+    "Corsair HS80 MAX Wireless, VOID WIRELESS V2 ve VIRTUOSO MAX WIRELESS kulaklık desteği; XInput oyun kolları (v1.5.1)."
+  ],
+  "en:1.6.0": [
+    "Colors for the battery icons: default, by battery level (green / yellow / red), 8 fixed colors or an RGB color cycle. Right-click → Color and effect.",
+    "Effects: breathing (slow fade) and blinking, optionally only when the battery is low.",
+    "Corsair HS80 MAX Wireless, VOID WIRELESS V2 and VIRTUOSO MAX WIRELESS headsets; XInput game controllers (v1.5.1)."
+  ],
   "1.5.1": [
     "Corsair HS80 MAX Wireless kulaklık desteklendi (2.4 GHz alıcı). Aynı yöntemle VOID WIRELESS V2 ve VIRTUOSO MAX WIRELESS de eklendi.",
     "XInput oyun kolları (Xbox ve uyumlu kablosuz kollar): Windows'un bildirdiği pil seviyesi gösterilir (yaklaşık, 4 kademe).",

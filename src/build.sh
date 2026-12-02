@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 export GOOS=windows GOARCH=amd64 CGO_ENABLED=0
-VERSION=1.5.1
+VERSION=1.6.0
 go mod tidy
 mkdir -p dist
 if command -v go-winres >/dev/null; then

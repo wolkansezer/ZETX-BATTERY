@@ -136,6 +136,25 @@ var trTable = map[string][6]string{
 	"Fare":              {"Mouse", "Maus", "Ratón", "Souris", "Мышь", "Mouse"},
 	"Cihaz yok":         {"No device", "Kein Gerät", "Sin dispositivo", "Aucun appareil", "Нет устройств", "Sem dispositivo"},
 
+	// colors and effects
+	"Renk ve efekt": {"Color and effect", "Farbe und Effekt", "Color y efecto", "Couleur et effet", "Цвет и эффект", "Cor e efeito"},
+	"Varsayılan":    {"Default", "Standard", "Predeterminado", "Par défaut", "По умолчанию", "Padrão"},
+	"Pil seviyesine göre (yeşil / sarı / kırmızı)": {"By battery level (green / yellow / red)", "Nach Akkustand (grün / gelb / rot)", "Según el nivel (verde / amarillo / rojo)", "Selon le niveau (vert / jaune / rouge)", "По уровню заряда (зелёный / жёлтый / красный)", "Pelo nível (verde / amarelo / vermelho)"},
+	"RGB renk döngüsü":                             {"RGB color cycle", "RGB-Farbwechsel", "Ciclo de color RGB", "Cycle de couleurs RGB", "RGB-переливание", "Ciclo de cores RGB"},
+	"Turuncu":                                      {"Orange", "Orange", "Naranja", "Orange", "Оранжевый", "Laranja"},
+	"Kırmızı":                                      {"Red", "Rot", "Rojo", "Rouge", "Красный", "Vermelho"},
+	"Yeşil":                                        {"Green", "Grün", "Verde", "Vert", "Зелёный", "Verde"},
+	"Mavi":                                         {"Blue", "Blau", "Azul", "Bleu", "Синий", "Azul"},
+	"Mor":                                          {"Purple", "Lila", "Morado", "Violet", "Фиолетовый", "Roxo"},
+	"Pembe":                                        {"Pink", "Rosa", "Rosa", "Rose", "Розовый", "Rosa"},
+	"Sarı":                                         {"Yellow", "Gelb", "Amarillo", "Jaune", "Жёлтый", "Amarelo"},
+	"Camgöbeği":                                    {"Cyan", "Cyan", "Cian", "Cyan", "Бирюзовый", "Ciano"},
+	"Efekt yok":                                    {"No effect", "Kein Effekt", "Sin efecto", "Aucun effet", "Без эффекта", "Sem efeito"},
+	"Nefes (yavaşça yanıp söner)":                  {"Breathing (slow fade)", "Atmen (langsames Pulsieren)", "Respiración (atenuado lento)", "Respiration (fondu lent)", "Дыхание (плавное мерцание)", "Respiração (pulsar lento)"},
+	"Yanıp sönme":                                  {"Blinking", "Blinken", "Parpadeo", "Clignotement", "Мигание", "Piscar"},
+	"Efekt yalnızca pil düşükken":                  {"Effect only when the battery is low", "Effekt nur bei schwachem Akku", "Efecto solo con batería baja", "Effet seulement si la batterie est faible", "Эффект только при низком заряде", "Efeito só com bateria fraca"},
+	"(Gizli simgelerde renkler görünmez)":          {"(Colors don't show in hidden icons mode)", "(Farben erscheinen nicht bei ausgeblendeten Symbolen)", "(Los colores no se ven en iconos ocultos)", "(Les couleurs ne s'affichent pas dans les icônes cachées)", "(В скрытых значках цвета не видны)", "(As cores não aparecem nos ícones ocultos)"},
+
 	// start
 	"ZETX BATTERY zaten çalışıyor. Sistem tepsisindeki (saatin yanındaki) pil simgesine sağ tıklayın.": {
 		"ZETX BATTERY is already running. Right-click the battery icon in the system tray (next to the clock).",

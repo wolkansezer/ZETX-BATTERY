@@ -31,16 +31,16 @@ const (
 
 // releaseNotes are this build's own notes, shown once after an update ("Yenilikler").
 var releaseNotes = []string{
-	"Corsair HS80 MAX Wireless kulaklık desteklendi (2.4 GHz alıcı). Aynı yöntemle VOID WIRELESS V2 ve VIRTUOSO MAX WIRELESS de eklendi.",
-	"XInput oyun kolları (Xbox ve uyumlu kablosuz kollar): Windows'un bildirdiği pil seviyesi gösterilir (yaklaşık, 4 kademe).",
-	"Glorious Model O 2 Wireless desteklenmeyen cihazlar listesine eklendi (Bluetooth ile bağlanınca yüzde görünür).",
+	"Pil simgelerine renk: varsayılan, pil seviyesine göre (yeşil / sarı / kırmızı), 8 sabit renk veya RGB renk döngüsü. Sağ tık → Renk ve efekt.",
+	"Efektler: nefes (yavaşça yanıp söner) ve yanıp sönme. İstersen yalnızca pil düşükken çalışır.",
+	"Corsair HS80 MAX Wireless, VOID WIRELESS V2 ve VIRTUOSO MAX WIRELESS kulaklık desteği; XInput oyun kolları (v1.5.1).",
 }
 
 // releaseNotesEN is shown in every language other than Turkish.
 var releaseNotesEN = []string{
-	"Corsair HS80 MAX Wireless headset supported (2.4 GHz receiver). VOID WIRELESS V2 and VIRTUOSO MAX WIRELESS added the same way.",
-	"XInput game controllers (Xbox and compatible wireless pads): the battery level Windows reports is shown (approximate, 4 steps).",
-	"Glorious Model O 2 Wireless added to the unsupported devices list (the percentage shows when connected over Bluetooth).",
+	"Colors for the battery icons: default, by battery level (green / yellow / red), 8 fixed colors or an RGB color cycle. Right-click → Color and effect.",
+	"Effects: breathing (slow fade) and blinking, optionally only when the battery is low.",
+	"Corsair HS80 MAX Wireless, VOID WIRELESS V2 and VIRTUOSO MAX WIRELESS headsets; XInput game controllers (v1.5.1).",
 }
 
 func myNotes() []string {

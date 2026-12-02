@@ -6,6 +6,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"image"
+	"math"
 	"os"
 	"regexp"
 	"runtime"
@@ -42,6 +43,8 @@ const (
 	idSoundChime  = 245
 	idSoundSpeak  = 246
 	idSizeBase    = 300
+	idColorBase   = 400 // 400 default, 401 level, 402 rgb, 410+ fixed colors
+	idEffectBase  = 430 // 430 none, 431 breath, 432 blink, 435 low only
 	idAbout       = 250
 	idDiag        = 251
 	idReport      = 252
@@ -134,6 +137,7 @@ func main() {
 	app.installZHooks()
 	app.addTray()
 	pSetTimer.Call(app.hwnd, timerTick, 1000, 0)
+	app.syncAnim()
 	g435ACBPaused.Store(app.s.NoG435)
 	go app.scanLoop()
 	app.render(true)
@@ -223,6 +227,8 @@ func wndProc(hwnd uintptr, msg uint32, wp, lp uintptr) uintptr {
 	case WM_TIMER:
 		if wp == timerRaise {
 			a.onRaiseTick()
+		} else if wp == timerAnim {
+			a.render(false)
 		} else {
 			a.onTick()
 		}
@@ -410,6 +416,11 @@ func (a *App) render(force bool) {
 		Shadow:    mode == "desktop" && !a.s.Background,
 		Clock:     a.s.ShowClock,
 		Threshold: a.s.Threshold,
+		ColorMode: a.s.ColorMode, Color: a.s.Color,
+		Effect: a.s.Effect, EffectLow: a.s.EffectLow,
+	}
+	if a.s.animating() {
+		opts.Phase = math.Round(time.Since(animStart).Seconds()*20) / 20
 	}
 	sig := fmt.Sprintf("%v|%v|%d|%v|%d,%d,%d,%d|%d", opts, a.shown, time.Now().Minute(), mode, tbR.Left, tbR.Top, trayR.Left, tbR.Bottom, a.s.X)
 	if !force && sig == a.lastSig {
@@ -954,6 +965,28 @@ func (a *App) showMenu() {
 	}
 	sub(m, sizeMenu, T("Boyut"))
 
+	colMenu, _, _ := pCreatePopupMenu.Call()
+	appendItem(colMenu, MF_STRING|check(a.s.ColorMode == ""), idColorBase, T("Varsayılan"))
+	appendItem(colMenu, MF_STRING|check(a.s.ColorMode == "level"), idColorBase+1, T("Pil seviyesine göre (yeşil / sarı / kırmızı)"))
+	appendItem(colMenu, MF_STRING|check(a.s.ColorMode == "rgb"), idColorBase+2, T("RGB renk döngüsü"))
+	sep(colMenu)
+	for i, c := range iconColors {
+		appendItem(colMenu, MF_STRING|check(a.s.ColorMode == "custom" && a.s.Color == c.hex), idColorBase+10+i, T(c.name))
+	}
+	sep(colMenu)
+	appendItem(colMenu, MF_STRING|check(a.s.Effect == ""), idEffectBase, T("Efekt yok"))
+	appendItem(colMenu, MF_STRING|check(a.s.Effect == "breath"), idEffectBase+1, T("Nefes (yavaşça yanıp söner)"))
+	appendItem(colMenu, MF_STRING|check(a.s.Effect == "blink"), idEffectBase+2, T("Yanıp sönme"))
+	lowFlags := uintptr(MF_STRING) | check(a.s.EffectLow)
+	if a.s.Effect == "" {
+		lowFlags |= MF_GRAYED
+	}
+	appendItem(colMenu, lowFlags, idEffectBase+5, T("Efekt yalnızca pil düşükken"))
+	if a.s.Mode == "tray" {
+		appendItem(colMenu, MF_STRING|MF_GRAYED, 0, T("(Gizli simgelerde renkler görünmez)"))
+	}
+	sub(m, colMenu, T("Renk ve efekt"))
+
 	thrMenu, _, _ := pCreatePopupMenu.Call()
 	for i, t := range thresholds {
 		label := T("Kapalı")
@@ -1056,6 +1089,18 @@ func (a *App) onCommand(id int) {
 		a.s.Mode = "desktop"
 		a.applyClickThrough()
 		a.syncTray()
+	case id == idColorBase:
+		a.s.ColorMode = ""
+	case id == idColorBase+1:
+		a.s.ColorMode = "level"
+	case id == idColorBase+2:
+		a.s.ColorMode = "rgb"
+	case id >= idColorBase+10 && id < idColorBase+10+len(iconColors):
+		a.s.ColorMode, a.s.Color = "custom", iconColors[id-idColorBase-10].hex
+	case id >= idEffectBase && id <= idEffectBase+2:
+		a.s.Effect = []string{"", "breath", "blink"}[id-idEffectBase]
+	case id == idEffectBase+5:
+		a.s.EffectLow = !a.s.EffectLow
 	case id >= idSizeBase && id < idSizeBase+len(sizes):
 		a.s.Size = sizes[id-idSizeBase]
 	case id == idClock:
@@ -1142,6 +1187,7 @@ func (a *App) onCommand(id int) {
 		return
 	}
 	a.s.save()
+	a.syncAnim()
 	a.render(true)
 }
 
