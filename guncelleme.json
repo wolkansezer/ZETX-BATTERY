@@ -1,4 +1,14 @@
 {
+  "1.5.1": [
+    "Corsair HS80 MAX Wireless kulaklık desteklendi (2.4 GHz alıcı). Aynı yöntemle VOID WIRELESS V2 ve VIRTUOSO MAX WIRELESS de eklendi.",
+    "XInput oyun kolları (Xbox ve uyumlu kablosuz kollar): Windows'un bildirdiği pil seviyesi gösterilir (yaklaşık, 4 kademe).",
+    "Glorious Model O 2 Wireless desteklenmeyen cihazlar listesine eklendi (Bluetooth ile bağlanınca yüzde görünür)."
+  ],
+  "en:1.5.1": [
+    "Corsair HS80 MAX Wireless headset supported (2.4 GHz receiver). VOID WIRELESS V2 and VIRTUOSO MAX WIRELESS added the same way.",
+    "XInput game controllers (Xbox and compatible wireless pads): the battery level Windows reports is shown (approximate, 4 steps).",
+    "Glorious Model O 2 Wireless added to the unsupported devices list (the percentage shows when connected over Bluetooth)."
+  ],
   "1.5.0": [
     "Çoklu dil desteği: Türkçe, English, Deutsch, Español, Français, Русский, Português. Windows diline göre otomatik seçilir; menüden \"Dil / Language\" ile değiştirilebilir.",
     "Yeni \"Desteklenmeyen cihazlar\" penceresi: okunamayan cihazlar ve nedenleri tek listede (Diğer menüsünde).",

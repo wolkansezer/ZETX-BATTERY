@@ -67,6 +67,9 @@ func lookupModel(h hidInfo) (ssModel, bool) {
 		if m, ok := corsairVoid[h.PID]; ok && h.UsagePage >= 0xFF00 && h.OutLen >= 2 {
 			return ssModel{name: m, brand: "Corsair", p: &pCorsairVoid}, true
 		}
+		if name, ok := corsairV2W[h.PID]; ok && h.UsagePage == 0xFF42 && h.OutLen >= 64 {
+			return ssModel{name: name, brand: "Corsair", p: &pCorsairV2W, kind: KindHeadset, kindSet: true}, true
+		}
 		if h.UsagePage == 0xFF42 && h.OutLen >= 64 { // Bragi / Slipstream
 			name := strings.TrimSpace(strings.TrimPrefix(h.Product, "CORSAIR"))
 			if name == "" {
@@ -225,6 +228,50 @@ var pCorsairBragi = ssProto{kind: KindMouse,
 				}
 				return res, data[:off+2], true
 			}
+		}
+		return ssResult{}, nil, false
+	}}
+
+// Wireless V2 headset receivers (HeadsetControl corsair_void_v2w): the receiver (endpoint 08) and
+// the headset (endpoint 09) need a firmware query and heartbeats first, then property 0x0F
+// {00 02 09 02 0F} returns the battery as 1..1000 at [4:6]. The receiver sometimes answers with the
+// paired headset's ID instead, so the request is repeated until a plausible value arrives.
+var corsairV2W = map[uint16]string{
+	0x0A97: "HS80 MAX Wireless",
+	0x2A08: "VOID WIRELESS V2",
+	0x2A02: "VIRTUOSO MAX WIRELESS",
+}
+
+var pCorsairV2W = ssProto{kind: KindHeadset,
+	query: func(d *ssDev, c hidInfo) (ssResult, []byte, bool) {
+		send := func(pkt []byte) bool {
+			out := make([]byte, c.OutLen)
+			copy(out, pkt)
+			return d.t.write(d.t.long, out) == nil
+		}
+		any := func([]byte) bool { return true }
+		d.t.drain()
+		if !send([]byte{0x00, 0x02, 0x08, 0x02, 0x13}) || !send([]byte{0x00, 0x02, 0x08, 0x02, 0x12}) {
+			return ssResult{}, nil, false
+		}
+		time.Sleep(60 * time.Millisecond)
+		d.t.drain()
+		if _, ok := d.xfer(c, []byte{0x00, 0x02, 0x09, 0x02, 0x12}, any, 800*time.Millisecond); !ok {
+			return ssResult{}, nil, false // headset off or not answering
+		}
+		for try := 0; try < 4; try++ {
+			data, ok := d.xfer(c, []byte{0x00, 0x02, 0x09, 0x02, 0x0F}, func(r []byte) bool {
+				if len(r) < 6 {
+					return false
+				}
+				v := int(r[4]) | int(r[5])<<8
+				return v > 0 && v <= 1000
+			}, 600*time.Millisecond)
+			if !ok {
+				continue
+			}
+			v := int(data[4]) | int(data[5])<<8
+			return ssResult{pct: (v + 5) / 10}, data[:6], true
 		}
 		return ssResult{}, nil, false
 	}}

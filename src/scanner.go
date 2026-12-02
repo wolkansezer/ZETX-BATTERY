@@ -204,6 +204,16 @@ func FullScan(mon *lgMonitor, ss *ssMonitor) (other []Device) {
 		used[cid] = true
 		devs = append(devs, Device{Key: "c:" + strings.ToLower(cid), Name: c.bestName(), Kind: k, Percent: -1, Online: true, Source: "pil bilgisi vermiyor"})
 	}
+	// 5) XInput game controllers, unless a controller was already found another way (e.g. Bluetooth).
+	hasPad := false
+	for _, d := range append(append([]Device{}, lg...), devs...) {
+		if d.Kind == KindGamepad {
+			hasPad = true
+		}
+	}
+	if !hasPad {
+		devs = append(devs, xinputDevices()...)
+	}
 	for _, d := range append(append([]Device{}, lg...), devs...) {
 		logf("CIHAZ: %s | %s | %%%d | sarj=%v | %s", d.Kind.Label(), d.Name, d.Percent, d.Charging, d.Source)
 	}

@@ -31,18 +31,16 @@ const (
 
 // releaseNotes are this build's own notes, shown once after an update ("Yenilikler").
 var releaseNotes = []string{
-	"Çoklu dil desteği: Türkçe, English, Deutsch, Español, Français, Русский, Português. Windows diline göre otomatik seçilir; menüden \"Dil / Language\" ile değiştirilebilir.",
-	"Yeni \"Desteklenmeyen cihazlar\" penceresi: okunamayan cihazlar ve nedenleri tek listede (Diğer menüsünde).",
-	"Sesli okuma artık seçilen dilin Windows sesini kullanır.",
-	"Discord davet bağlantısı yenilendi: discord.gg/kNE7vd8tYJ",
+	"Corsair HS80 MAX Wireless kulaklık desteklendi (2.4 GHz alıcı). Aynı yöntemle VOID WIRELESS V2 ve VIRTUOSO MAX WIRELESS de eklendi.",
+	"XInput oyun kolları (Xbox ve uyumlu kablosuz kollar): Windows'un bildirdiği pil seviyesi gösterilir (yaklaşık, 4 kademe).",
+	"Glorious Model O 2 Wireless desteklenmeyen cihazlar listesine eklendi (Bluetooth ile bağlanınca yüzde görünür).",
 }
 
 // releaseNotesEN is shown in every language other than Turkish.
 var releaseNotesEN = []string{
-	"Multi-language support: Türkçe, English, Deutsch, Español, Français, Русский, Português. Chosen automatically from the Windows language; change it from the \"Dil / Language\" menu.",
-	"New \"Unsupported devices\" window: devices that can't be read and why, in one list (in the More menu).",
-	"Read-aloud alerts now use the Windows voice of the chosen language.",
-	"New Discord invite link: discord.gg/kNE7vd8tYJ",
+	"Corsair HS80 MAX Wireless headset supported (2.4 GHz receiver). VOID WIRELESS V2 and VIRTUOSO MAX WIRELESS added the same way.",
+	"XInput game controllers (Xbox and compatible wireless pads): the battery level Windows reports is shown (approximate, 4 steps).",
+	"Glorious Model O 2 Wireless added to the unsupported devices list (the percentage shows when connected over Bluetooth).",
 }
 
 func myNotes() []string {

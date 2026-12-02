@@ -115,6 +115,8 @@ Programda **Diğer → Desteklenmeyen cihazlar** penceresinde de görünen, dene
 | Rampage ZERON | Üretici yöntemi yayınlamıyor; çalışan bir yöntem bulunamadı. |
 | Rampage CLAX | Alıcının VID:PID kodu henüz bilinmiyor (rapor bekleniyor). |
 | AJAZZ AJ139 PRO | Alıcı farklı bir kanal kullanıyor; yöntem doğrulanamadı. |
+| Glorious Model O 2 Wireless (`093A:822D`) | Pil komutu belgelenmemiş. Bluetooth ile bağlanınca Windows'un yüzdesi okunur. |
+| "Gaming Keyboard" (`258A:010C`) | Pil komutu belgelenmemiş. |
 | FASHCOLLE G926 (Bluetooth) | Cihaz pil seviyesini Windows'a bildirmiyor. |
 
 Bluetooth cihazlar yalnızca Windows Ayarlar → Bluetooth ekranında yüzde görünüyorsa okunabilir. ATK HUB, G HUB gibi üretici programları açıkken bazı alıcılar okunamaz.
@@ -161,6 +163,11 @@ cd ZETX-BATTERY/src
 SteelSeries komut tabloları [HeadsetControl](https://github.com/Sapd/HeadsetControl) ve [rivalcfg](https://github.com/flozz/rivalcfg) projelerinin belgelediği protokollere dayanır.
 
 ## Sürüm notları
+
+**v1.5.1**
+- **Corsair HS80 MAX Wireless** (`1B1C:0A97`), **VOID WIRELESS V2** (`1B1C:2A08`), **VIRTUOSO MAX WIRELESS** (`1B1C:2A02`): alıcı ve kulaklık uyandırıldıktan sonra Bragi özelliği `0x0F` okunur. Protokol: [HeadsetControl](https://github.com/Sapd/HeadsetControl) (corsair_void_v2w).
+- **XInput oyun kolları:** Windows'un `XInputGetBatteryInformation` ile bildirdiği seviye (4 kademe, yaklaşık yüzde). Bluetooth'tan zaten görünen kol varsa tekrar eklenmez.
+- Desteklenmeyenler listesine Glorious Model O 2 Wireless ve `258A:010C` "Gaming Keyboard" eklendi.
 
 **v1.5.0**
 - **Çoklu dil:** Türkçe, English, Deutsch, Español, Français, Русский, Português. Windows diline göre otomatik seçilir; menüdeki **Dil / Language** ile değiştirilebilir. Kurulum programı da bu dillerde.

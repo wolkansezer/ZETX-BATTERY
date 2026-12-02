@@ -24,6 +24,8 @@ var unsupportedDevices = []unsupDev{
 	{"Rampage ZERON", "Üretici pil okuma yöntemini yayınlamıyor; çalışan bir yöntem bulunamadı."},
 	{"Rampage CLAX", "Alıcının model kodu (VID:PID) henüz bilinmiyor. Rapor gönderirseniz incelenir."},
 	{"AJAZZ AJ139 PRO", "Alıcı farklı bir kanal kullanıyor; yöntem doğrulanamadı."},
+	{"Glorious Model O 2 Wireless (093A:822D)", "Bu modelin pil komutu belgelenmemiş. Bluetooth ile bağlarsanız Windows'un gösterdiği yüzde okunur."},
+	{"\"Gaming Keyboard\" (258A:010C)", "Bu modelin pil komutu belgelenmemiş."},
 	{"FASHCOLLE G926 (Bluetooth)", "Cihaz pil seviyesini Windows'a bildirmiyor (Windows Ayarlar'da da yüzde görünmüyor)."},
 }
 
