@@ -20,7 +20,7 @@ import (
 // could not read) and helps the user send it over Discord or e-mail.
 
 const (
-	discordURL   = "https://discord.gg/nvqc84AHZf"
+	discordURL   = "https://discord.gg/kNE7vd8tYJ"
 	supportEmail = "volkan.sezer@outlook.com.tr"
 )
 
@@ -72,16 +72,16 @@ func setUnknownReceivers(list []string) {
 func (a *App) buildReport() string {
 	var b strings.Builder
 	v := windows.RtlGetVersion()
-	fmt.Fprintf(&b, "ZETX BATTERY v%s - çalışmayan cihaz bildirimi\n", appVersion)
-	fmt.Fprintf(&b, "Windows %d.%d (derleme %d), %s\n\n", v.MajorVersion, v.MinorVersion, v.BuildNumber, time.Now().Format("02.01.2006 15:04"))
-	b.WriteString("Çalışmayan cihaz(lar)ın marka ve modeli: [BURAYA YAZIN]\n")
-	b.WriteString("Bağlantı şekli (2.4 GHz alıcı / Bluetooth / kablo): [BURAYA YAZIN]\n\n")
+	fmt.Fprintf(&b, T("%s v%s - çalışmayan cihaz bildirimi")+" [%s]\n", appName, appVersion, lang())
+	fmt.Fprintf(&b, T("Windows %d.%d (derleme %d), %s")+"\n\n", v.MajorVersion, v.MinorVersion, v.BuildNumber, time.Now().Format("02.01.2006 15:04"))
+	b.WriteString(T("Çalışmayan cihaz(lar)ın marka ve modeli: [BURAYA YAZIN]") + "\n")
+	b.WriteString(T("Bağlantı şekli (2.4 GHz alıcı / Bluetooth / kablo): [BURAYA YAZIN]") + "\n\n")
 	a.mu.Lock()
 	devs := append([]Device{}, a.all...)
 	a.mu.Unlock()
-	b.WriteString("Programın gördüğü cihazlar:\n")
+	b.WriteString(T("Programın gördüğü cihazlar:") + "\n")
 	if len(devs) == 0 {
-		b.WriteString("  (hiç cihaz bulunamadı)\n")
+		b.WriteString("  " + T("(hiç cihaz bulunamadı)") + "\n")
 	}
 	for _, d := range devs {
 		pct := "--"
@@ -93,13 +93,13 @@ func (a *App) buildReport() string {
 	unknownMu.Lock()
 	unk := append([]string{}, unknownRecvs...)
 	unknownMu.Unlock()
-	b.WriteString("\nTanınmayan kablosuz alıcılar (VID:PID):\n")
+	b.WriteString("\n" + T("Tanınmayan kablosuz alıcılar (VID:PID):") + "\n")
 	if len(unk) == 0 {
-		b.WriteString("  (yok)\n")
+		b.WriteString("  " + T("(yok)") + "\n")
 	}
 	for i, l := range unk {
 		if i == 25 {
-			fmt.Fprintf(&b, "  ... ve %d tane daha (tanilama.txt dosyasında)\n", len(unk)-25)
+			fmt.Fprintf(&b, "  "+T("... ve %d tane daha (tanilama.txt dosyasında)")+"\n", len(unk)-25)
 			break
 		}
 		b.WriteString("  " + l + "\n")
@@ -107,9 +107,9 @@ func (a *App) buildReport() string {
 	unknownMu.Lock()
 	oh := append([]string{}, otherHID...)
 	unknownMu.Unlock()
-	b.WriteString("\nDiğer USB cihazları (VID:PID):\n")
+	b.WriteString("\n" + T("Diğer USB cihazları (VID:PID):") + "\n")
 	if len(oh) == 0 {
-		b.WriteString("  (yok)\n")
+		b.WriteString("  " + T("(yok)") + "\n")
 	}
 	for i, l := range oh {
 		if i == 20 {
@@ -120,9 +120,9 @@ func (a *App) buildReport() string {
 	unknownMu.Lock()
 	bt := append([]string{}, btSeen...)
 	unknownMu.Unlock()
-	b.WriteString("\nWindows'un bildiği Bluetooth cihazları:\n")
+	b.WriteString("\n" + T("Windows'un bildiği Bluetooth cihazları:") + "\n")
 	if len(bt) == 0 {
-		b.WriteString("  (yok)\n")
+		b.WriteString("  " + T("(yok)") + "\n")
 	}
 	for i, l := range bt {
 		if i == 20 {
@@ -164,8 +164,8 @@ func mailtoLink(report string) string {
 	if len(body) > 1500 {
 		body = body[:1500] + "\n...\n"
 	}
-	body += "\n(Daha ayrıntılı bilgi için tanilama.txt dosyasını bu e-postaya ekleyebilirsiniz.)\n"
-	q := "subject=" + url.PathEscape("ZETX BATTERY - Çalışmayan cihaz") + "&body=" + url.PathEscape(body)
+	body += "\n" + T("(Daha ayrıntılı bilgi için tanilama.txt dosyasını bu e-postaya ekleyebilirsiniz.)") + "\n"
+	q := "subject=" + url.PathEscape("ZETX BATTERY - "+T("Çalışmayan cihaz")) + "&body=" + url.PathEscape(body)
 	return "mailto:" + supportEmail + "?" + q
 }
 
@@ -180,23 +180,23 @@ func (a *App) reportDialog() {
 	)
 	if pTaskDialogIndirect.Find() != nil {
 		setClipboard(a.hwnd, report)
-		msgBox("Rapor panoya kopyalandı.\n\nDiscord: "+discordURL+"\nE-posta: "+supportEmail+
-			"\n\nDiscord sunucusuna veya e-postaya yapıştırıp cihazınızın marka ve modelini yazın.", appName+" — Çalışmayan cihazı bildir", MB_ICONINFORMATION)
+		msgBox(T("Rapor panoya kopyalandı.")+"\n\nDiscord: "+discordURL+"\n"+T("E-posta")+": "+supportEmail+
+			"\n\n"+T("Discord sunucusuna veya e-postaya yapıştırıp cihazınızın marka ve modelini yazın."), appName+" — "+T("Çalışmayan cihazı bildir"), MB_ICONINFORMATION)
 		return
 	}
-	title := u16(appName + " — Çalışmayan cihazı bildir")
-	main := u16("Cihazınız görünmüyor ya da yüzdesi yanlış mı?")
-	body := u16("Cihazın marka ve modelini, programın hazırladığı kısa raporla birlikte bize gönderin; desteğini ekleyelim.\n\n" +
-		"Rapor yalnızca Windows sürümünü ve kablosuz alıcıların model kodlarını (VID:PID) içerir, kişisel bilgi içermez.")
-	footer := u16("Discord: <a href=\"" + discordURL + "\">discord.gg/nvqc84AHZf</a>    E-posta: <a href=\"mailto:" + supportEmail + "\">" + supportEmail + "</a>")
+	title := u16(appName + " — " + T("Çalışmayan cihazı bildir"))
+	main := u16(T("Cihazınız görünmüyor ya da yüzdesi yanlış mı?"))
+	body := u16(T("Cihazın marka ve modelini, programın hazırladığı kısa raporla birlikte bize gönderin; desteğini ekleyelim.") + "\n\n" +
+		T("Rapor yalnızca Windows sürümünü ve kablosuz alıcıların model kodlarını (VID:PID) içerir, kişisel bilgi içermez.") + "\n\n<a href=\"zetx:unsupported\">" + T("Desteklenmeyen cihazlar ve nedenleri") + "</a>")
+	footer := u16("Discord: <a href=\"" + discordURL + "\">discord.gg/kNE7vd8tYJ</a>    " + T("E-posta") + ": <a href=\"mailto:" + supportEmail + "\">" + supportEmail + "</a>")
 	labels := []struct {
 		id   int32
 		text *uint16
 	}{
-		{btnDiscord, u16("Discord'dan bildir\nRapor panoya kopyalanır ve ZETX Discord sunucusu açılır. Mesaj kutusuna yapıştırıp (Ctrl+V) cihaz modelinizi yazın.")},
-		{btnMail, u16("E-posta ile bildir\n" + supportEmail + " adresine rapor hazır bir e-posta açılır. Cihaz modelinizi yazıp gönderin.")},
-		{btnCopy, u16("Raporu panoya kopyala\nİstediğiniz yere kendiniz yapıştırın.")},
-		{btnLog, u16("Ayrıntılı tanılama dosyasını aç\nE-postaya eklemek için tanilama.txt dosyası açılır.")},
+		{btnDiscord, u16(T("Discord'dan bildir\nRapor panoya kopyalanır ve ZETX Discord sunucusu açılır. Mesaj kutusuna yapıştırıp (Ctrl+V) cihaz modelinizi yazın."))},
+		{btnMail, u16(fmt.Sprintf(T("E-posta ile bildir\n%s adresine rapor hazır bir e-posta açılır. Cihaz modelinizi yazıp gönderin."), supportEmail))},
+		{btnCopy, u16(T("Raporu panoya kopyala\nİstediğiniz yere kendiniz yapıştırın."))},
+		{btnLog, u16(T("Ayrıntılı tanılama dosyasını aç\nE-postaya eklemek için tanilama.txt dosyası açılır."))},
 	}
 	// TASKDIALOG_BUTTON is packed: int id + pointer = 12 bytes.
 	btns := make([]byte, 12*len(labels))
@@ -206,7 +206,13 @@ func (a *App) reportDialog() {
 	}
 	cb := syscall.NewCallback(func(hwnd, msg, wp, lp, ref uintptr) uintptr {
 		if msg == 3 && lp != 0 { // TDN_HYPERLINK_CLICKED
-			shellOpen(windows.UTF16PtrToString((*uint16)(unsafe.Pointer(lp))))
+			link := windows.UTF16PtrToString((*uint16)(unsafe.Pointer(lp)))
+			if link == "zetx:unsupported" {
+				pPostMessageW.Call(hwnd, 0x0400+102, 2, 0) // close this window, then show the list
+				pPostMessageW.Call(a.hwnd, wmReport, 1, 0)
+			} else {
+				shellOpen(link)
+			}
 		}
 		return 0
 	})
@@ -244,7 +250,7 @@ func (a *App) reportDialog() {
 		shellOpen(mailtoLink(report))
 	case btnCopy:
 		if setClipboard(a.hwnd, report) {
-			msgBox("Rapor panoya kopyalandı. Discord'a veya e-postaya yapıştırabilirsiniz (Ctrl+V).", appName, MB_ICONINFORMATION)
+			msgBox(T("Rapor panoya kopyalandı. Discord'a veya e-postaya yapıştırabilirsiniz (Ctrl+V)."), appName, MB_ICONINFORMATION)
 		}
 	case btnLog:
 		shellOpen(logPath())

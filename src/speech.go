@@ -24,7 +24,7 @@ var (
 	clsidSpObjectToken = mustGUID("{EF411752-3736-4CB4-9C8C-8EF4CCB58EFE}")
 	iidISpObjectToken  = mustGUID("{14056589-E16C-11D2-BB90-00C04F8EE6C0}")
 
-	errNoTurkishVoice = errors.New("Türkçe konuşma sesi yüklü değil")
+	errNoTurkishVoice = errors.New("secilen dilde konusma sesi yuklu degil")
 )
 
 func comCall(obj uintptr, index int, args ...uintptr) uintptr {
@@ -36,6 +36,7 @@ func comCall(obj uintptr, index int, args ...uintptr) uintptr {
 
 // turkishVoiceTokens returns registry token IDs of installed Turkish (LCID 041F) voices.
 func turkishVoiceTokens() []string {
+	want := langVoiceIDs()
 	var out []string
 	for _, base := range []string{`SOFTWARE\Microsoft\Speech\Voices\Tokens`, `SOFTWARE\Microsoft\Speech_OneCore\Voices\Tokens`} {
 		k, err := registry.OpenKey(registry.LOCAL_MACHINE, base, registry.ENUMERATE_SUB_KEYS)
@@ -52,8 +53,11 @@ func turkishVoiceTokens() []string {
 			lang, _, _ := ak.GetStringValue("Language")
 			ak.Close()
 			for _, l := range strings.Split(strings.ToLower(lang), ";") {
-				if strings.TrimLeft(strings.TrimSpace(l), "0") == "41f" {
-					out = append(out, `HKEY_LOCAL_MACHINE\`+base+`\`+n)
+				id := strings.TrimLeft(strings.TrimSpace(l), "0")
+				for _, w := range want {
+					if id == w {
+						out = append(out, `HKEY_LOCAL_MACHINE\`+base+`\`+n)
+					}
 				}
 			}
 		}

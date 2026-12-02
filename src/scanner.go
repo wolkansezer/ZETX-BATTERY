@@ -51,15 +51,15 @@ const (
 func (k Kind) Label() string {
 	switch k {
 	case KindHeadset:
-		return "Kulaklık"
+		return T("Kulaklık")
 	case KindMouse:
-		return "Mouse"
+		return T("Mouse")
 	case KindKeyboard:
-		return "Klavye"
+		return T("Klavye")
 	case KindGamepad:
-		return "Oyun kolu"
+		return T("Oyun kolu")
 	}
-	return "Cihaz"
+	return T("Cihaz")
 }
 
 type Device struct {

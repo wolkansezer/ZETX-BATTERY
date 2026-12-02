@@ -5,6 +5,7 @@ package main
 import (
 	"encoding/binary"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"runtime"
@@ -30,8 +31,25 @@ const (
 
 // releaseNotes are this build's own notes, shown once after an update ("Yenilikler").
 var releaseNotes = []string{
-	"Smailwolf RS6, AJAZZ AJ139 V2 MC, K-Snake X11, MCHOSE G7 Pro ve aynı \"USB Receiver\" alıcısını (A8A5:2255) kullanan fareler desteklendi.",
-	"MCHOSE G3 V2 fare de eklendi.",
+	"Çoklu dil desteği: Türkçe, English, Deutsch, Español, Français, Русский, Português. Windows diline göre otomatik seçilir; menüden \"Dil / Language\" ile değiştirilebilir.",
+	"Yeni \"Desteklenmeyen cihazlar\" penceresi: okunamayan cihazlar ve nedenleri tek listede (Diğer menüsünde).",
+	"Sesli okuma artık seçilen dilin Windows sesini kullanır.",
+	"Discord davet bağlantısı yenilendi: discord.gg/kNE7vd8tYJ",
+}
+
+// releaseNotesEN is shown in every language other than Turkish.
+var releaseNotesEN = []string{
+	"Multi-language support: Türkçe, English, Deutsch, Español, Français, Русский, Português. Chosen automatically from the Windows language; change it from the \"Dil / Language\" menu.",
+	"New \"Unsupported devices\" window: devices that can't be read and why, in one list (in the More menu).",
+	"Read-aloud alerts now use the Windows voice of the chosen language.",
+	"New Discord invite link: discord.gg/kNE7vd8tYJ",
+}
+
+func myNotes() []string {
+	if lang() != "tr" {
+		return releaseNotesEN
+	}
+	return releaseNotes
 }
 
 type updateInfo struct {
@@ -113,7 +131,12 @@ func fetchUpdate() (*updateInfo, error) {
 	if nb, err := httpGet(notesURL); err == nil {
 		var m map[string][]string
 		if json.Unmarshal(nb, &m) == nil {
-			u.Notes = m[u.Version]
+			if lang() != "tr" {
+				u.Notes = m["en:"+u.Version]
+			}
+			if len(u.Notes) == 0 {
+				u.Notes = m[u.Version]
+			}
 		}
 	}
 	if len(u.Notes) == 0 {
@@ -167,9 +190,9 @@ func (a *App) onUpdateMsg() {
 	if u == nil {
 		if manual {
 			if failed {
-				msgBox("Güncelleme denetlenemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.", appName, MB_ICONINFORMATION)
+				msgBox(T("Güncelleme denetlenemedi. İnternet bağlantınızı kontrol edip tekrar deneyin."), appName, MB_ICONINFORMATION)
 			} else {
-				msgBox(appName+" güncel (v"+appVersion+").", appName, MB_ICONINFORMATION)
+				msgBox(fmt.Sprintf(T("%s güncel (v%s)."), appName, appVersion), appName, MB_ICONINFORMATION)
 			}
 		}
 		return
@@ -183,13 +206,13 @@ func (a *App) onUpdateMsg() {
 	}
 	a.s.UpdateSeen = u.Version
 	a.s.save()
-	text := "Tıklayın: yenilikleri görün ve indirin."
+	text := T("Tıklayın: yenilikleri görün ve indirin.")
 	if len(u.Notes) > 0 {
-		text = u.Notes[0] + " Tıklayın: tüm yenilikler ve indirme bağlantısı."
+		text = u.Notes[0] + " " + T("Tıklayın: tüm yenilikler ve indirme bağlantısı.")
 	}
 	a.pendingAction = a.updateDialog
-	a.notify(alert{level: alertInfo, title: "Yeni sürüm: " + appName + " v" + u.Version, text: text,
-		spoken: appName + " için yeni sürüm yayınlandı."})
+	a.notify(alert{level: alertInfo, title: fmt.Sprintf(T("Yeni sürüm: %s v%s"), appName, u.Version), text: text,
+		spoken: fmt.Sprintf(T("%s için yeni sürüm yayınlandı."), appName)})
 }
 
 // showWhatsNew tells the user once what changed after updating to this build.
@@ -202,8 +225,8 @@ func (a *App) showWhatsNew(firstRun bool) {
 		return
 	}
 	a.pendingAction = a.whatsNewDialog
-	a.notify(alert{level: alertInfo, title: appName + " v" + appVersion + " kuruldu",
-		text: releaseNotes[0] + " Tıklayın: tüm yenilikler.", spoken: appName + " güncellendi."})
+	a.notify(alert{level: alertInfo, title: fmt.Sprintf(T("%s v%s kuruldu"), appName, appVersion),
+		text: myNotes()[0] + " " + T("Tıklayın: tüm yenilikler."), spoken: fmt.Sprintf(T("%s güncellendi."), appName)})
 }
 
 func bulletList(lines []string) string {
@@ -215,7 +238,7 @@ func bulletList(lines []string) string {
 }
 
 func (a *App) whatsNewDialog() {
-	a.simpleDialog(appName+" — Yenilikler", appName+" v"+appVersion+" yenilikleri", bulletList(releaseNotes), nil)
+	a.simpleDialog(appName+" — "+T("Yenilikler"), fmt.Sprintf(T("%s v%s yenilikleri"), appName, appVersion), bulletList(myNotes()), nil)
 }
 
 func (a *App) updateDialog() {
@@ -225,16 +248,16 @@ func (a *App) updateDialog() {
 	if u == nil {
 		return
 	}
-	notes := "Yenilikler sürüm sayfasında."
+	notes := T("Yenilikler sürüm sayfasında.")
 	if len(u.Notes) > 0 {
-		notes = "Yenilikler:\n" + bulletList(u.Notes)
+		notes = T("Yenilikler:") + "\n" + bulletList(u.Notes)
 	}
-	content := "Kullandığınız sürüm: v" + appVersion + "\nYeni sürüm: v" + u.Version + "\n\n" + notes +
-		"\n\nKurulum dosyasını indirip çalıştırın; ayarlarınız korunur."
-	pressed := a.simpleDialog(appName+" — Güncelleme", appName+" v"+u.Version+" yayında", content, []dlgButton{
-		{101, "Şimdi indir\nKurulum dosyası (ZETX_BATTERY_Kurulum.exe) tarayıcıda indirilir."},
-		{102, "Sürüm sayfasını aç\nGitHub'da yenilikleri ve dosyaları görün."},
-		{103, "Daha sonra"},
+	content := fmt.Sprintf(T("Kullandığınız sürüm: v%s\nYeni sürüm: v%s"), appVersion, u.Version) + "\n\n" + notes +
+		"\n\n" + T("Kurulum dosyasını indirip çalıştırın; ayarlarınız korunur.")
+	pressed := a.simpleDialog(appName+" — "+T("Güncelleme"), fmt.Sprintf(T("%s v%s yayında"), appName, u.Version), content, []dlgButton{
+		{101, T("Şimdi indir\nKurulum dosyası (ZETX_BATTERY_Kurulum.exe) tarayıcıda indirilir.")},
+		{102, T("Sürüm sayfasını aç\nGitHub'da yenilikleri ve dosyaları görün.")},
+		{103, T("Daha sonra")},
 	})
 	switch pressed {
 	case 101:
@@ -303,4 +326,3 @@ func (a *App) simpleDialog(title, mainText, content string, buttons []dlgButton)
 	runtime.KeepAlive(btns)
 	return pressed
 }
-

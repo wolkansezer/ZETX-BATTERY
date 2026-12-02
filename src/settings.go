@@ -12,7 +12,7 @@ import (
 )
 
 const appName = "ZETX BATTERY"
-const appVersion = "1.4.15"
+const appVersion = "1.5.0"
 
 type CachedDev struct {
 	Name    string    `json:"name"`
@@ -42,6 +42,7 @@ type Settings struct {
 	NoUpdateCheck bool                 `json:"noUpdateCheck"` // true = don't look for new versions
 	UpdateSeen    string               `json:"updateSeen"`    // newest version already announced
 	LastVersion   string               `json:"lastVersion"`   // version that ran last (for "Yenilikler")
+	Lang          string               `json:"lang"`          // "" = Windows language, else tr/en/de/es/fr/ru/pt
 }
 
 func defaultSettings() Settings {

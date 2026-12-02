@@ -13,7 +13,7 @@ AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
 AppPublisher=Volkan Sezer (ZETX)
 AppPublisherURL=https://github.com/wolkansezer/ZETX-BATTERY
-AppSupportURL=https://discord.gg/nvqc84AHZf
+AppSupportURL=https://discord.gg/kNE7vd8tYJ
 AppUpdatesURL=https://github.com/wolkansezer/ZETX-BATTERY/releases/latest
 DefaultDirName={localappdata}\Programs\{#AppName}
 DisableDirPage=yes
@@ -40,11 +40,52 @@ VersionInfoDescription={#AppName} kurulum programi
 VersionInfoCopyright=(c) 2026 Volkan Sezer - MIT
 
 [Languages]
+Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "turkish"; MessagesFile: "compiler:Languages\Turkish.isl"
+Name: "german"; MessagesFile: "compiler:Languages\German.isl"
+Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
+Name: "french"; MessagesFile: "compiler:Languages\French.isl"
+Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
+Name: "portuguese"; MessagesFile: "compiler:Languages\Portuguese.isl"
+Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
+
+[CustomMessages]
+english.Autostart=Start {#AppName} with Windows
+english.DesktopIcon=Create a desktop shortcut
+english.RunApp=Start {#AppName}
+english.DeleteSettings=Also delete the settings and diagnostic file?
+turkish.Autostart=Windows açılınca {#AppName} da başlasın
+turkish.DesktopIcon=Masaüstüne kısayol oluştur
+turkish.RunApp={#AppName} programını başlat
+turkish.DeleteSettings=Ayarlar ve tanılama dosyası da silinsin mi?
+german.Autostart={#AppName} mit Windows starten
+german.DesktopIcon=Desktop-Verknüpfung erstellen
+german.RunApp={#AppName} starten
+german.DeleteSettings=Einstellungen und Diagnosedatei ebenfalls löschen?
+spanish.Autostart=Iniciar {#AppName} con Windows
+spanish.DesktopIcon=Crear un acceso directo en el escritorio
+spanish.RunApp=Iniciar {#AppName}
+spanish.DeleteSettings=¿Eliminar también los ajustes y el archivo de diagnóstico?
+french.Autostart=Démarrer {#AppName} avec Windows
+french.DesktopIcon=Créer un raccourci sur le bureau
+french.RunApp=Lancer {#AppName}
+french.DeleteSettings=Supprimer aussi les réglages et le fichier de diagnostic ?
+russian.Autostart=Запускать {#AppName} вместе с Windows
+russian.DesktopIcon=Создать ярлык на рабочем столе
+russian.RunApp=Запустить {#AppName}
+russian.DeleteSettings=Удалить также настройки и файл диагностики?
+portuguese.Autostart=Iniciar o {#AppName} com o Windows
+portuguese.DesktopIcon=Criar atalho na área de trabalho
+portuguese.RunApp=Iniciar o {#AppName}
+portuguese.DeleteSettings=Apagar também as configurações e o ficheiro de diagnóstico?
+brazilianportuguese.Autostart=Iniciar o {#AppName} com o Windows
+brazilianportuguese.DesktopIcon=Criar atalho na área de trabalho
+brazilianportuguese.RunApp=Iniciar o {#AppName}
+brazilianportuguese.DeleteSettings=Apagar também as configurações e o arquivo de diagnóstico?
 
 [Tasks]
-Name: "autostart"; Description: "Windows açılınca {#AppName} da başlasın"
-Name: "desktopicon"; Description: "Masaüstüne kısayol oluştur"
+Name: "autostart"; Description: "{cm:Autostart}"
+Name: "desktopicon"; Description: "{cm:DesktopIcon}"
 
 [Files]
 Source: "dist\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
@@ -62,7 +103,7 @@ Root: HKCU; Subkey: "Software\{#AppName}"; ValueType: dword; ValueName: "Install
 Type: files; Name: "{app}\Kaldir.exe"
 
 [Run]
-Filename: "{app}\{#AppExe}"; Description: "{#AppName} programını başlat"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#AppExe}"; Description: "{cm:RunApp}"; Flags: nowait postinstall skipifsilent
 
 [Code]
 // Çalışan programı kapatır: ana penceresine WM_CLOSE gönderir ve kapanmasını bekler.
@@ -108,6 +149,6 @@ begin
   if CurUninstallStep = usUninstall then
     RegDeleteValue(HKEY_CURRENT_USER, 'Software\Microsoft\Windows\CurrentVersion\Run', 'ZETX BATTERY');
   if CurUninstallStep = usPostUninstall then
-    if MsgBox('Ayarlar ve tanılama dosyası da silinsin mi?', mbConfirmation, MB_YESNO) = IDYES then
+    if MsgBox(CustomMessage('DeleteSettings'), mbConfirmation, MB_YESNO) = IDYES then
       DelTree(ExpandConstant('{userappdata}\ZETX BATTERY'), True, True, True);
 end;

@@ -171,7 +171,7 @@ func renderBar(fs *fontSet, devs []Device, o renderOpts) *image.RGBA {
 		total += clockW
 	}
 	if len(items) == 0 && !o.Clock {
-		total += measure(textFace, "Cihaz yok")
+		total += measure(textFace, T("Cihaz yok"))
 	}
 	total += pad
 	w := int(math.Ceil(total))
@@ -207,7 +207,7 @@ func renderBar(fs *fontSet, devs []Device, o renderOpts) *image.RGBA {
 
 	x := pad
 	if len(items) == 0 && !o.Clock {
-		drawStr(textFace, dim(fg), x, baseline, "Cihaz yok")
+		drawStr(textFace, dim(fg), x, baseline, T("Cihaz yok"))
 	}
 	for i, it := range items {
 		if i > 0 {

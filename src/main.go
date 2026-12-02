@@ -52,55 +52,58 @@ const (
 	idG435        = 257
 	idTrayMode    = 258
 	idExit        = 260
+	idUnsupported = 261
+	idLangBase    = 270
 )
 
 var thresholds = []int{0, 10, 15, 20, 30}
 var sizes = []float64{0.7, 0.8, 1.0, 1.25, 1.5, 1.75, 2.0}
 
 type App struct {
-	hwnd        uintptr
-	hinst       uintptr
-	s           Settings
-	fs          *fontSet
-	mu          sync.Mutex
-	pendingDevs []Device
-	pendingOff  []string
-	hasPending  bool
-	all         []Device // all detected (incl. hidden)
-	shown       []Device
-	refresh     chan struct{}
-	lowN, critN map[string]bool
-	fullN       map[string]bool
-	traySlots   []traySlot
-	msgTaskbar  uint32
-	zHooks      []uintptr
-	zHookCb     uintptr
-	raiseLeft   int
-	lastSig     string
-	hidden      bool
-	exTransp    bool
-	scannedOnce bool
-	light       bool
-	traySig     string
-	toastHwnd   uintptr
+	hwnd          uintptr
+	hinst         uintptr
+	s             Settings
+	fs            *fontSet
+	mu            sync.Mutex
+	pendingDevs   []Device
+	pendingOff    []string
+	hasPending    bool
+	all           []Device // all detected (incl. hidden)
+	shown         []Device
+	refresh       chan struct{}
+	lowN, critN   map[string]bool
+	fullN         map[string]bool
+	traySlots     []traySlot
+	msgTaskbar    uint32
+	zHooks        []uintptr
+	zHookCb       uintptr
+	raiseLeft     int
+	lastSig       string
+	hidden        bool
+	exTransp      bool
+	scannedOnce   bool
+	light         bool
+	traySig       string
+	toastHwnd     uintptr
 	update        *updateInfo // newer release found by the update check
 	manualCheck   bool
 	updateErr     bool
 	pendingAction func() // what a click on the next notification opens
 	toastCur      func()
 	balloonCur    func()
-	toastImg    *image.RGBA
-	toastStart  time.Time
-	toastAlpha  float64
+	toastImg      *image.RGBA
+	toastStart    time.Time
+	toastAlpha    float64
 }
 
 var app *App
 
 func main() {
+	setLang(loadSettings().Lang)
 	name := u16("Local\\ZETXBatteryInstance")
 	h, _, err := pCreateMutexW.Call(0, 0, uintptr(unsafe.Pointer(name)))
 	if h != 0 && err == windows.ERROR_ALREADY_EXISTS {
-		msgBox("ZETX BATTERY zaten çalışıyor. Sistem tepsisindeki (saatin yanındaki) pil simgesine sağ tıklayın.", appName, MB_ICONINFORMATION)
+		msgBox(T("ZETX BATTERY zaten çalışıyor. Sistem tepsisindeki (saatin yanındaki) pil simgesine sağ tıklayın."), appName, MB_ICONINFORMATION)
 		return
 	}
 	enableVisualStyles()
@@ -138,7 +141,7 @@ func main() {
 	go app.updateLoop()
 	app.showWhatsNew(firstRun)
 	if firstRun {
-		app.balloon("ZETX BATTERY çalışıyor", "Pil yüzdeleri görev çubuğunda, saatin solunda görünür. Ayarlar için tepsideki pil simgesine sağ tıklayın.", NIIF_INFO)
+		app.balloon(T("ZETX BATTERY çalışıyor"), T("Pil yüzdeleri görev çubuğunda, saatin solunda görünür. Ayarlar için tepsideki pil simgesine sağ tıklayın."), NIIF_INFO)
 	}
 
 	var m MSG
@@ -225,7 +228,11 @@ func wndProc(hwnd uintptr, msg uint32, wp, lp uintptr) uintptr {
 		}
 		return 0
 	case wmReport:
-		a.reportDialog()
+		if wp == 1 {
+			a.unsupportedDialog()
+		} else {
+			a.reportDialog()
+		}
 		return 0
 	case wmScanDone:
 		a.onScanDone()
@@ -650,18 +657,18 @@ func (a *App) checkAlerts() {
 			continue
 		}
 		k := d.Key
-		label := fmt.Sprintf("%s (%s)", d.Kind.Label(), d.Name)
+		label := fmt.Sprintf("%s (%s)", d.Kind.Label(), trName(d.Name))
 		if thr > 0 && !d.Charging && d.Percent <= thr {
 			if !a.lowN[k] {
 				a.lowN[k] = true
-				a.notify(alert{level: alertLow, kind: d.Kind, title: "Düşük pil: " + d.Kind.Label(),
-					text:   fmt.Sprintf("%s şarjı %%%d seviyesine düştü. Lütfen şarja takın.", label, d.Percent),
-					spoken: fmt.Sprintf("%s pili yüzde %d. Lütfen şarja takın.", d.Kind.Label(), d.Percent)})
+				a.notify(alert{level: alertLow, kind: d.Kind, title: fmt.Sprintf(T("Düşük pil: %s"), d.Kind.Label()),
+					text:   fmt.Sprintf(T("%s şarjı %%%d seviyesine düştü. Lütfen şarja takın."), label, d.Percent),
+					spoken: fmt.Sprintf(T("%s pili yüzde %d. Lütfen şarja takın."), d.Kind.Label(), d.Percent)})
 			} else if d.Percent <= 5 && !a.critN[k] {
 				a.critN[k] = true
-				a.notify(alert{level: alertCritical, kind: d.Kind, title: "Pil kritik seviyede!",
-					text:   fmt.Sprintf("%s şarjı %%%d. Cihaz birazdan kapanabilir.", label, d.Percent),
-					spoken: fmt.Sprintf("Dikkat! %s pili yüzde %d, birazdan kapanabilir.", d.Kind.Label(), d.Percent)})
+				a.notify(alert{level: alertCritical, kind: d.Kind, title: T("Pil kritik seviyede!"),
+					text:   fmt.Sprintf(T("%s şarjı %%%d. Cihaz birazdan kapanabilir."), label, d.Percent),
+					spoken: fmt.Sprintf(T("Dikkat! %s pili yüzde %d, birazdan kapanabilir."), d.Kind.Label(), d.Percent)})
 			}
 		}
 		if d.Charging || d.Percent > thr+5 {
@@ -669,9 +676,9 @@ func (a *App) checkAlerts() {
 		}
 		if a.s.NotifyFull && d.Charging && d.Percent >= 100 && !a.fullN[k] {
 			a.fullN[k] = true
-			a.notify(alert{level: alertFull, kind: d.Kind, title: "Şarj tamamlandı",
-				text:   fmt.Sprintf("%s tam dolu (%%100). Şarjdan çıkarabilirsiniz.", label),
-				spoken: fmt.Sprintf("%s şarjı doldu.", d.Kind.Label())})
+			a.notify(alert{level: alertFull, kind: d.Kind, title: T("Şarj tamamlandı"),
+				text:   fmt.Sprintf(T("%s tam dolu (%%100). Şarjdan çıkarabilirsiniz."), label),
+				spoken: fmt.Sprintf(T("%s şarjı doldu."), d.Kind.Label())})
 		}
 		if !d.Charging {
 			a.fullN[k] = false
@@ -695,15 +702,15 @@ func (a *App) trayTip() string {
 	sb.WriteString(appName)
 	if len(a.shown) == 0 {
 		if a.scannedOnce || len(a.all) > 0 {
-			sb.WriteString("\nKablosuz cihaz bulunamadı")
+			sb.WriteString("\n" + T("Kablosuz cihaz bulunamadı"))
 		} else {
-			sb.WriteString("\nCihazlar taranıyor…")
+			sb.WriteString("\n" + T("Cihazlar taranıyor…"))
 		}
 	}
 	for _, d := range a.shown {
-		val := fmt.Sprintf("%%%d", d.Percent)
+		val := pctStr(d.Percent)
 		if d.Percent < 0 {
-			val = "pil bilgisi yok"
+			val = T("pil bilgisi yok")
 		}
 		line := fmt.Sprintf("\n%s: %s", d.Kind.Label(), val)
 		if d.Index > 0 {
@@ -713,7 +720,7 @@ func (a *App) trayTip() string {
 			line += " ⚡"
 		}
 		if !d.Online {
-			line += " (uykuda)"
+			line += " (" + T("uykuda") + ")"
 		}
 		sb.WriteString(line)
 	}
@@ -721,11 +728,11 @@ func (a *App) trayTip() string {
 }
 
 func (a *App) deviceTrayTip(d Device) string {
-	val := fmt.Sprintf("%%%d", d.Percent)
+	val := pctStr(d.Percent)
 	if d.Percent < 0 {
-		val = "pil bilgisi yok"
+		val = T("pil bilgisi yok")
 	}
-	name := d.Name
+	name := trName(d.Name)
 	if name == "" {
 		name = d.Kind.Label()
 	}
@@ -734,7 +741,7 @@ func (a *App) deviceTrayTip(d Device) string {
 		line += " ⚡"
 	}
 	if !d.Online {
-		line += " (uykuda)"
+		line += " (" + T("uykuda") + ")"
 	}
 	return appName + "\n" + line
 }
@@ -897,26 +904,26 @@ func (a *App) showMenu() {
 	upd := a.update
 	a.mu.Unlock()
 	if upd != nil {
-		appendItem(m, MF_STRING, idUpdate, "★ Yeni sürüm var: v"+upd.Version+" — yenilikler ve indir")
+		appendItem(m, MF_STRING, idUpdate, fmt.Sprintf(T("★ Yeni sürüm var: v%s — yenilikler ve indir"), upd.Version))
 		sep(m)
 	}
 
 	// Header: each shown device with its charge; clicking it reads the devices again.
 	if len(a.shown) == 0 {
-		appendItem(m, MF_STRING, idRefresh, "Kablosuz cihaz bulunamadı")
+		appendItem(m, MF_STRING, idRefresh, T("Kablosuz cihaz bulunamadı"))
 	}
 	for _, d := range a.shown {
-		state := fmt.Sprintf("%%%d", d.Percent)
+		state := pctStr(d.Percent)
 		if d.Percent < 0 {
-			state = "pil bilgisi yok"
+			state = T("pil bilgisi yok")
 		}
 		if d.Charging {
-			state += ", şarj oluyor"
+			state += ", " + T("şarj oluyor")
 		}
 		if !d.Online {
-			state += " (uykuda)"
+			state += " (" + T("uykuda") + ")"
 		}
-		appendItem(m, MF_STRING, idRefresh, fmt.Sprintf("%s · %s", d.Name, state))
+		appendItem(m, MF_STRING, idRefresh, fmt.Sprintf("%s · %s", trName(d.Name), state))
 	}
 	defaultIdx := uintptr(0)
 	if upd != nil {
@@ -926,85 +933,92 @@ func (a *App) showMenu() {
 	sep(m)
 
 	where, _, _ := pCreatePopupMenu.Call()
-	appendItem(where, MF_STRING|check(a.s.Mode == "taskbar"), idTaskbar, "Görev çubuğunda (saatin solunda)")
-	appendItem(where, MF_STRING|check(a.s.Mode == "tray"), idTrayMode, "Gizli simgelerde (^ menüsünde)")
-	appendItem(where, MF_STRING|check(a.s.Mode == "desktop"), idDesktop, "Masaüstünde serbest (sürükleyerek taşınır)")
+	appendItem(where, MF_STRING|check(a.s.Mode == "taskbar"), idTaskbar, T("Görev çubuğunda (saatin solunda)"))
+	appendItem(where, MF_STRING|check(a.s.Mode == "tray"), idTrayMode, T("Gizli simgelerde (^ menüsünde)"))
+	appendItem(where, MF_STRING|check(a.s.Mode == "desktop"), idDesktop, T("Masaüstünde serbest (sürükleyerek taşınır)"))
 	sep(where)
 	bgFlags := uintptr(MF_STRING) | check(a.s.Background)
 	if a.s.Mode != "desktop" {
 		bgFlags |= MF_GRAYED
 	}
-	appendItem(where, bgFlags, idBackground, "Masaüstünde koyu arka plan")
-	sub(m, where, "Nerede görünsün")
+	appendItem(where, bgFlags, idBackground, T("Masaüstünde koyu arka plan"))
+	sub(m, where, T("Nerede görünsün"))
 
 	sizeMenu, _, _ := pCreatePopupMenu.Call()
 	for i, sz := range sizes {
 		label := fmt.Sprintf("%%%d", int(sz*100+0.5))
 		if sz == 1 {
-			label += " (normal)"
+			label += " (" + T("normal") + ")"
 		}
 		appendItem(sizeMenu, MF_STRING|check(a.s.Size == sz), idSizeBase+i, label)
 	}
-	sub(m, sizeMenu, "Boyut")
+	sub(m, sizeMenu, T("Boyut"))
 
 	thrMenu, _, _ := pCreatePopupMenu.Call()
 	for i, t := range thresholds {
-		label := "Kapalı"
+		label := T("Kapalı")
 		if t > 0 {
-			label = fmt.Sprintf("%%%d ve altında", t)
+			label = fmt.Sprintf(T("%%%d ve altında"), t)
 		}
 		appendItem(thrMenu, MF_STRING|check(a.s.Threshold == t), idThrBase+i, label)
 	}
 	sep(thrMenu)
-	appendItem(thrMenu, MF_STRING|check(a.s.NotifyFull), idNotifyFull, "Şarj dolunca da haber ver")
-	appendItem(thrMenu, MF_STRING|check(a.s.NotifyPopup), idNotifyPopup, "Ekranın sağ altında kutu göster")
+	appendItem(thrMenu, MF_STRING|check(a.s.NotifyFull), idNotifyFull, T("Şarj dolunca da haber ver"))
+	appendItem(thrMenu, MF_STRING|check(a.s.NotifyPopup), idNotifyPopup, T("Ekranın sağ altında kutu göster"))
 	winFlags := uintptr(MF_STRING) | check(a.s.NotifyWindows)
 	if a.s.Mode != "tray" {
 		winFlags |= MF_GRAYED // Windows notifications need the tray icon
 	}
-	appendItem(thrMenu, winFlags, idNotifyWin, "Windows bildirimi de gönder (gizli simgelerdeyken)")
-	sub(m, thrMenu, "Düşük pil uyarısı")
+	appendItem(thrMenu, winFlags, idNotifyWin, T("Windows bildirimi de gönder (gizli simgelerdeyken)"))
+	sub(m, thrMenu, T("Düşük pil uyarısı"))
 
 	sndMenu, _, _ := pCreatePopupMenu.Call()
-	appendItem(sndMenu, MF_STRING|check(a.s.Sound == "none"), idSoundOff, "Kapalı")
-	appendItem(sndMenu, MF_STRING|check(a.s.Sound == "chime"), idSoundChime, "Uyarı sesi")
-	appendItem(sndMenu, MF_STRING|check(a.s.Sound == "speak"), idSoundSpeak, "Türkçe sesli okuma")
-	sub(m, sndMenu, "Uyarı sesi")
+	appendItem(sndMenu, MF_STRING|check(a.s.Sound == "none"), idSoundOff, T("Kapalı"))
+	appendItem(sndMenu, MF_STRING|check(a.s.Sound == "chime"), idSoundChime, T("Uyarı sesi"))
+	appendItem(sndMenu, MF_STRING|check(a.s.Sound == "speak"), idSoundSpeak, T("Sesli okuma"))
+	sub(m, sndMenu, T("Uyarı sesi"))
 	sep(m)
 
-	appendItem(m, MF_STRING|check(autostartEnabled()), idAutostart, "Windows açılınca başlasın")
+	appendItem(m, MF_STRING|check(autostartEnabled()), idAutostart, T("Windows açılınca başlasın"))
 
 	more, _, _ := pCreatePopupMenu.Call()
 	devMenu, _, _ := pCreatePopupMenu.Call()
 	if len(a.all) == 0 {
-		appendItem(devMenu, MF_STRING|MF_GRAYED, 2, "Kablosuz cihaz bulunamadı")
+		appendItem(devMenu, MF_STRING|MF_GRAYED, 2, T("Kablosuz cihaz bulunamadı"))
 	}
 	for i, d := range a.all {
-		state := fmt.Sprintf("%%%d", d.Percent)
+		state := pctStr(d.Percent)
 		if d.Percent < 0 {
-			state = "pil bilgisi yok"
+			state = T("pil bilgisi yok")
 		}
-		appendItem(devMenu, MF_STRING|check(!a.s.Hidden[d.Key]), idDevBase+i, fmt.Sprintf("%s · %s · %s", d.Kind.Label(), d.Name, state))
+		appendItem(devMenu, MF_STRING|check(!a.s.Hidden[d.Key]), idDevBase+i, fmt.Sprintf("%s · %s · %s", d.Kind.Label(), trName(d.Name), state))
 	}
-	sub(more, devMenu, "Gösterilen cihazlar")
-	appendItem(more, MF_STRING|check(a.s.ShowClock), idClock, "Yanında saat ve tarih")
+	sub(more, devMenu, T("Gösterilen cihazlar"))
+	appendItem(more, MF_STRING|check(a.s.ShowClock), idClock, T("Yanında saat ve tarih"))
 	if g435ACBSeen.Load() {
-		appendItem(more, MF_STRING|check(!a.s.NoG435), idG435, "G435 pilini oku (okurken ses ~0,5 sn kesilir)")
+		appendItem(more, MF_STRING|check(!a.s.NoG435), idG435, T("G435 pilini oku (okurken ses ~0,5 sn kesilir)"))
 	}
 	sep(more)
-	appendItem(more, MF_STRING, idTestNotify, "Uyarıyı dene")
-	appendItem(more, MF_STRING, idRefresh, "Şimdi yenile")
-	appendItem(more, MF_STRING, idDiag, "Tanılama raporunu aç")
-	appendItem(more, MF_STRING, idReport, "Çalışmayan cihazı bildir...")
+	appendItem(more, MF_STRING, idTestNotify, T("Uyarıyı dene"))
+	appendItem(more, MF_STRING, idRefresh, T("Şimdi yenile"))
+	appendItem(more, MF_STRING, idDiag, T("Tanılama raporunu aç"))
+	appendItem(more, MF_STRING, idReport, T("Çalışmayan cihazı bildir..."))
+	appendItem(more, MF_STRING, idUnsupported, T("Desteklenmeyen cihazlar"))
 	uMenu, _, _ := pCreatePopupMenu.Call()
-	appendItem(uMenu, MF_STRING, idCheckUpdate, "Şimdi denetle")
-	appendItem(uMenu, MF_STRING|check(!a.s.NoUpdateCheck), idAutoUpdate, "Yeni sürüm çıkınca bildir")
-	appendItem(uMenu, MF_STRING, idWhatsNew, "Bu sürümdeki yenilikler")
-	sub(more, uMenu, "Güncelleme (v"+appVersion+")")
-	appendItem(more, MF_STRING, idAbout, "Hakkında (v"+appVersion+")")
-	sub(m, more, "Diğer")
+	appendItem(uMenu, MF_STRING, idCheckUpdate, T("Şimdi denetle"))
+	appendItem(uMenu, MF_STRING|check(!a.s.NoUpdateCheck), idAutoUpdate, T("Yeni sürüm çıkınca bildir"))
+	appendItem(uMenu, MF_STRING, idWhatsNew, T("Bu sürümdeki yenilikler"))
+	sub(more, uMenu, fmt.Sprintf(T("Güncelleme (v%s)"), appVersion))
+	appendItem(more, MF_STRING, idAbout, fmt.Sprintf(T("Hakkında (v%s)"), appVersion))
+	langMenu, _, _ := pCreatePopupMenu.Call()
+	appendItem(langMenu, MF_STRING|check(a.s.Lang == ""), idLangBase, T("Otomatik (Windows dili)"))
+	for i, l := range languages {
+		appendItem(langMenu, MF_STRING|check(a.s.Lang == l.code), idLangBase+1+i, l.native)
+	}
+	sub(m, langMenu, "Dil / Language")
+	sub(m, more, T("Diğer"))
 	sep(m)
-	appendItem(m, MF_STRING, idExit, "Kapat")
+	appendItem(m, MF_STRING, idExit, T("Kapat"))
 
 	applyMenuTheme(a.light)
 
@@ -1074,9 +1088,9 @@ func (a *App) onCommand(id int) {
 	case id == idNotifyFull:
 		a.s.NotifyFull = !a.s.NotifyFull
 	case id == idTestNotify:
-		a.notify(alert{level: alertLow, kind: KindMouse, title: "Düşük pil: Mouse (deneme)",
-			text:   "Mouse şarjı %15 seviyesine düştü. Lütfen şarja takın.",
-			spoken: "Mouse pili yüzde 15. Lütfen şarja takın."})
+		a.notify(alert{level: alertLow, kind: KindMouse, title: fmt.Sprintf(T("Düşük pil: %s"), KindMouse.Label()+" ("+T("deneme")+")"),
+			text:   fmt.Sprintf(T("%s şarjı %%%d seviyesine düştü. Lütfen şarja takın."), KindMouse.Label(), 15),
+			spoken: fmt.Sprintf(T("%s pili yüzde %d. Lütfen şarja takın."), KindMouse.Label(), 15)})
 	case id == idAutostart:
 		setAutostart(!autostartEnabled())
 	case id == idRefresh:
@@ -1106,6 +1120,18 @@ func (a *App) onCommand(id int) {
 	case id == idWhatsNew:
 		a.whatsNewDialog()
 		return
+	case id == idUnsupported:
+		a.unsupportedDialog()
+		return
+	case id >= idLangBase && id <= idLangBase+len(languages):
+		if id == idLangBase {
+			a.s.Lang = ""
+		} else {
+			a.s.Lang = languages[id-idLangBase-1].code
+		}
+		setLang(a.s.Lang)
+		a.traySig = ""
+		a.updateTray()
 	case id == idAbout:
 		a.about()
 	case id == idExit:
@@ -1122,29 +1148,34 @@ func (a *App) onCommand(id int) {
 // ---------------- about ----------------
 
 func (a *App) about() {
-	content := "Kablosuz kulaklık, mouse ve klavye pil göstergesi.\n\n" +
-		"Sahibi: Volkan Sezer\n" +
-		"Discord: <a href=\"https://discord.gg/nvqc84AHZf\">discord.gg/nvqc84AHZf</a>\n" +
+	content := T("Kablosuz kulaklık, mouse ve klavye pil göstergesi.") + "\n\n" +
+		T("Sahibi") + ": Volkan Sezer\n" +
+		"Discord: <a href=\"" + discordURL + "\">discord.gg/kNE7vd8tYJ</a>\n" +
 		"Instagram: <a href=\"https://instagram.com/zetxtv\">@zetxtv</a>\n" +
-		"E-posta: <a href=\"mailto:volkan.sezer@outlook.com.tr\">volkan.sezer@outlook.com.tr</a>\n\n" +
-		"Desteklenenler (2.4 GHz alıcı / kablo): Logitech, Razer, Corsair, SteelSeries, HyperX, Sony INZONE, " +
-		"ASUS ROG / TUF, Glorious, WLmouse, Pulsar, ATK / VXE / VGN, Kysona, LAMZU ve aynı yongaları kullanan diğer markalar; " +
-		"tüm markaların Bluetooth / Bluetooth LE cihazları ve standart HID pil raporu gönderen alıcılar.\n\n" +
-		"ÇALIŞMAYAN CİHAZ BİLDİR\n" +
-		"Mouse, klavye veya kulaklığınız görünmüyorsa ya da yüzdesi yanlışsa bize bildirin, desteğini ekleyelim: " +
-		"<a href=\"zetx:report\">Çalışmayan cihazı bildir</a> (rapor hazır gelir), " +
-		"<a href=\"https://discord.gg/nvqc84AHZf\">Discord sunucusu</a> veya " +
-		"<a href=\"mailto:volkan.sezer@outlook.com.tr?subject=ZETX%20BATTERY%20-%20%C3%87al%C4%B1%C5%9Fmayan%20cihaz\">e-posta</a>."
+		T("E-posta") + ": <a href=\"mailto:volkan.sezer@outlook.com.tr\">volkan.sezer@outlook.com.tr</a>\n\n" +
+		T("Desteklenenler (2.4 GHz alıcı / kablo)") + ": Logitech, Razer, Corsair, SteelSeries, HyperX, Sony INZONE, " +
+		"ASUS ROG / TUF, Glorious, WLmouse, Pulsar, ATK / VXE / VGN, Kysona, LAMZU, Attack Shark, AJAZZ, Akko, " +
+		"DAREU, MCHOSE, Rampage, MageGee " + T("ve aynı yongaları kullanan diğer markalar; tüm markaların Bluetooth / Bluetooth LE cihazları ve standart HID pil raporu gönderen alıcılar.") + "\n\n" +
+		T("ÇALIŞMAYAN CİHAZ BİLDİR") + "\n" +
+		T("Mouse, klavye veya kulaklığınız görünmüyorsa ya da yüzdesi yanlışsa bize bildirin, desteğini ekleyelim:") + " " +
+		"<a href=\"zetx:report\">" + T("Çalışmayan cihazı bildir") + "</a> (" + T("rapor hazır gelir") + "), " +
+		"<a href=\"" + discordURL + "\">" + T("Discord sunucusu") + "</a> " + T("veya") + " " +
+		"<a href=\"mailto:volkan.sezer@outlook.com.tr?subject=ZETX%20BATTERY%20-%20%C3%87al%C4%B1%C5%9Fmayan%20cihaz\">" + T("e-posta") + "</a>.\n\n" +
+		"<a href=\"zetx:unsupported\">" + T("Desteklenmeyen cihazlar ve nedenleri") + "</a>"
 	if pTaskDialogIndirect.Find() == nil {
-		title := u16(appName + " — Hakkında")
+		title := u16(appName + " — " + T("Hakkında"))
 		main := u16(appName + "  v" + appVersion)
 		body := u16(content)
 		cb := syscall.NewCallback(func(hwnd, msg, wp, lp, ref uintptr) uintptr {
 			if msg == 3 && lp != 0 { // TDN_HYPERLINK_CLICKED
 				link := windows.UTF16PtrToString((*uint16)(unsafe.Pointer(lp)))
-				if link == "zetx:report" {
+				if link == "zetx:report" || link == "zetx:unsupported" {
 					pPostMessageW.Call(hwnd, 0x0400+102, 2, 0) // TDM_CLICK_BUTTON(IDCANCEL): close About, then open the report window
-					pPostMessageW.Call(a.hwnd, wmReport, 0, 0)
+					var w uintptr
+					if link == "zetx:unsupported" {
+						w = 1
+					}
+					pPostMessageW.Call(a.hwnd, wmReport, w, 0)
 				} else {
 					shellOpen(link)
 				}
@@ -1172,5 +1203,5 @@ func (a *App) about() {
 		}
 	}
 	plain := regexp.MustCompile(`<a href="[^"]*">|</a>`).ReplaceAllString(content, "")
-	msgBox(appName+" v"+appVersion+"\n\n"+plain, appName+" — Hakkında", MB_ICONINFORMATION)
+	msgBox(appName+" v"+appVersion+"\n\n"+plain, appName+" — "+T("Hakkında"), MB_ICONINFORMATION)
 }

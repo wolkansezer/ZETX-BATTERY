@@ -10,8 +10,10 @@
 <p align="center">
   <a href="https://github.com/wolkansezer/zetx-battery/raw/main/indir/ZETX_BATTERY.zip"><img src="https://img.shields.io/badge/%C4%B0ndir-ZETX%20BATTERY%20v1.0.4-ff7a00?style=for-the-badge&logo=windows" alt="İndir"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?style=for-the-badge" alt="Windows 10 | 11">
-  <a href="https://discord.gg/nvqc84AHZf"><img src="https://img.shields.io/badge/Discord-Destek-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
+  <a href="https://discord.gg/kNE7vd8tYJ"><img src="https://img.shields.io/badge/Discord-Destek-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
 </p>
+
+<p align="center"><b>🌐 Türkçe · English · Deutsch · Español · Français · Русский · Português</b> — <a href="#english">English description</a></p>
 
 ---
 
@@ -93,8 +95,29 @@ Protokoller [HeadsetControl](https://github.com/Sapd/HeadsetControl), [OpenRazer
 
 Cihazınız görünmüyorsa ya da yüzdesi yanlışsa saatin yanındaki pil simgesine sağ tıklayıp **Çalışmayan cihazı bildir...** seçeneğini kullanın (Hakkında penceresinde de bağlantısı var). Program kısa bir rapor hazırlar (Windows sürümü ve kablosuz alıcıların VID:PID kodları; kişisel bilgi içermez):
 
-- **Discord'dan bildir:** rapor panoya kopyalanır ve [ZETX Discord sunucusu](https://discord.gg/nvqc84AHZf) açılır, yapıştırıp cihaz modelinizi yazın.
+- **Discord'dan bildir:** rapor panoya kopyalanır ve [ZETX Discord sunucusu](https://discord.gg/kNE7vd8tYJ) açılır, yapıştırıp cihaz modelinizi yazın.
 - **E-posta ile bildir:** [volkan.sezer@outlook.com.tr](mailto:volkan.sezer@outlook.com.tr) adresine rapor hazır bir e-posta açılır.
+
+### Desteklenmeyen cihazlar
+
+Programda **Diğer → Desteklenmeyen cihazlar** penceresinde de görünen, denenip okunamayan cihazlar:
+
+| Cihaz | Neden |
+|---|---|
+| Havit Fuxi H3 (2.4 GHz) | Alıcı pil bilgisini vermiyor, yalnızca yazılım güncelleme kanalı var. Bluetooth ile bağlanınca Windows'un yüzdesi okunur. |
+| Bloody M590 / MR590 / MR710 | Alıcının gönderdiği verilerde pil alanı yok. |
+| Bloody R90 Plus, Bloody WS98 | Üretici yöntemi yayınlamıyor; çalışan bir yöntem bulunamadı. |
+| Redragon K530 Pro, Redragon K673 | Alıcı bilinen pil sorgularına yanıt vermiyor. |
+| AULA F65, AULA F75 (`3554:FA09`) | Alıcı bilinen pil sorgularına yanıt vermiyor. |
+| VGN F1 V5 Turbo+ | Alıcı bilinen pil sorgularına yanıt vermiyor. |
+| SteelSeries Apex Pro Mini Wireless | Pil komutu belgelenmemiş. |
+| Logitech G522, PRO X 2 LIGHTSPEED | Logitech'in yeni kulaklık protokolü; henüz desteklenmiyor. |
+| Rampage ZERON | Üretici yöntemi yayınlamıyor; çalışan bir yöntem bulunamadı. |
+| Rampage CLAX | Alıcının VID:PID kodu henüz bilinmiyor (rapor bekleniyor). |
+| AJAZZ AJ139 PRO | Alıcı farklı bir kanal kullanıyor; yöntem doğrulanamadı. |
+| FASHCOLLE G926 (Bluetooth) | Cihaz pil seviyesini Windows'a bildirmiyor. |
+
+Bluetooth cihazlar yalnızca Windows Ayarlar → Bluetooth ekranında yüzde görünüyorsa okunabilir. ATK HUB, G HUB gibi üretici programları açıkken bazı alıcılar okunamaz.
 
 ## Kurulum
 
@@ -138,6 +161,12 @@ cd ZETX-BATTERY/src
 SteelSeries komut tabloları [HeadsetControl](https://github.com/Sapd/HeadsetControl) ve [rivalcfg](https://github.com/flozz/rivalcfg) projelerinin belgelediği protokollere dayanır.
 
 ## Sürüm notları
+
+**v1.5.0**
+- **Çoklu dil:** Türkçe, English, Deutsch, Español, Français, Русский, Português. Windows diline göre otomatik seçilir; menüdeki **Dil / Language** ile değiştirilebilir. Kurulum programı da bu dillerde.
+- **Desteklenmeyen cihazlar** penceresi (Diğer menüsü, Hakkında ve rapor penceresinden de açılır): okunamayan cihazlar ve nedenleri.
+- Sesli okuma seçilen dilin Windows sesini kullanır.
+- Yeni Discord davet bağlantısı: [discord.gg/kNE7vd8tYJ](https://discord.gg/kNE7vd8tYJ)
 
 **v1.4.15**
 - **"2255" alıcılı fareler** (`A8A5:2255`, kablo `A8A4:2255`): Smailwolf RS6, AJAZZ AJ139 V2 MC, K-Snake X11, Noir M2-NEX, MCHOSE G7 Pro vb.; ayrıca **MCHOSE G3 V2** (`3837:4245`, kablo `3837:418C`). Pil isteği `55 30 A5 …` (iki biçim denenir, yanıt veren hatırlanır). Protokol: [qu1ncky/BatteryTray](https://github.com/qu1ncky/BatteryTray), [ajazz-aj139-macos](https://github.com/werquess/ajazz-aj139-macos) (MIT).
@@ -253,9 +282,18 @@ SteelSeries komut tabloları [HeadsetControl](https://github.com/Sapd/HeadsetCon
 **v1.0.0**
 - İlk sürüm.
 
+## English
+
+**ZETX BATTERY** shows the battery level of wireless headsets, mice and keyboards on the Windows taskbar, right next to the clock, and warns you when it gets low. Free and open source (MIT).
+
+- Languages: English, Türkçe, Deutsch, Español, Français, Русский, Português (follows the Windows language; change it from the **Dil / Language** menu).
+- Supports 2.4 GHz receivers and cables of Logitech, Razer, Corsair, SteelSeries, HyperX, Sony INZONE, ASUS ROG / TUF, Glorious, Pulsar, ATK / VXE / VGN, LAMZU, Attack Shark, AJAZZ, DAREU, MCHOSE and others, plus Bluetooth devices that report their battery to Windows.
+- **Download:** [latest release](https://github.com/wolkansezer/ZETX-BATTERY/releases/latest) → `ZETX_BATTERY_Kurulum.exe`.
+- Device not working? Right-click the tray icon → **Report a device that doesn't work...**, and send the report on [Discord](https://discord.gg/kNE7vd8tYJ). Devices that can't be read are listed under **More → Unsupported devices** (see the table above).
+
 ## İletişim
 
 - **Sahibi:** Volkan Sezer
-- **Discord:** [discord.gg/nvqc84AHZf](https://discord.gg/nvqc84AHZf)
+- **Discord:** [discord.gg/kNE7vd8tYJ](https://discord.gg/kNE7vd8tYJ)
 - **Instagram:** [@zetxtv](https://instagram.com/zetxtv)
 - **E-posta:** [volkan.sezer@outlook.com.tr](mailto:volkan.sezer@outlook.com.tr)

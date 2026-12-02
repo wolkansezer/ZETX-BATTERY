@@ -1,4 +1,16 @@
 {
+  "1.5.0": [
+    "Çoklu dil desteği: Türkçe, English, Deutsch, Español, Français, Русский, Português. Windows diline göre otomatik seçilir; menüden \"Dil / Language\" ile değiştirilebilir.",
+    "Yeni \"Desteklenmeyen cihazlar\" penceresi: okunamayan cihazlar ve nedenleri tek listede (Diğer menüsünde).",
+    "Sesli okuma artık seçilen dilin Windows sesini kullanır.",
+    "Discord davet bağlantısı yenilendi: discord.gg/kNE7vd8tYJ"
+  ],
+  "en:1.5.0": [
+    "Multi-language support: Türkçe, English, Deutsch, Español, Français, Русский, Português. Chosen automatically from the Windows language; change it from the \"Dil / Language\" menu.",
+    "New \"Unsupported devices\" window: devices that can't be read and why, in one list (in the More menu).",
+    "Read-aloud alerts now use the Windows voice of the chosen language.",
+    "New Discord invite link: discord.gg/kNE7vd8tYJ"
+  ],
   "1.4.15": [
     "Smailwolf RS6, AJAZZ AJ139 V2 MC, K-Snake X11, MCHOSE G7 Pro ve aynı \"USB Receiver\" alıcısını (A8A5:2255) kullanan fareler desteklendi.",
     "MCHOSE G3 V2 fare de eklendi."
