@@ -70,6 +70,11 @@ func lookupModel(h hidInfo) (ssModel, bool) {
 		if name, ok := corsairV2W[h.PID]; ok && h.UsagePage == 0xFF42 && h.OutLen >= 64 {
 			return ssModel{name: name, brand: "Corsair", p: &pCorsairV2W, kind: KindHeadset, kindSet: true}, true
 		}
+		if name, ok := corsairV2W[h.PID]; ok && h.UsagePage == 0xFF42 && h.OutLen == 0 && h.InLen >= 16 {
+			// On Windows this receiver's event channel has no output report, so it can't be asked;
+			// the headset still announces its battery there by itself.
+			return ssModel{name: name, brand: "Corsair", p: &pCorsairV2WListen, kind: KindHeadset, kindSet: true}, true
+		}
 		if h.UsagePage == 0xFF42 && h.OutLen >= 64 { // Bragi / Slipstream
 			name := strings.TrimSpace(strings.TrimPrefix(h.Product, "CORSAIR"))
 			if name == "" {
@@ -272,6 +277,61 @@ var pCorsairV2W = ssProto{kind: KindHeadset,
 			}
 			v := int(data[4]) | int(data[5])<<8
 			return ssResult{pct: (v + 5) / 10}, data[:6], true
+		}
+		return ssResult{}, nil, false
+	}}
+
+// Event channel of the same receivers (OpenLinkHub hs80maxdongle backendListener): the headset sends
+//   03 01 xx 0F xx LL HH  battery, (HH<<8|LL)/10 %
+//   03 xx xx 10 xx SS     charge state (1 = charging)
+//   xx 00 xx 36 xx SS     link state (0 = headset off, 2 = on)
+// whenever the value changes. Nothing is written, so the first value shows after the first change.
+type corsairListenState struct {
+	have     bool
+	pct      int
+	charging bool
+	offline  bool
+}
+
+var corsairListen = map[string]*corsairListenState{}
+
+var pCorsairV2WListen = ssProto{kind: KindHeadset, iface: -1, page: 0xFF42, passive: true,
+	query: func(d *ssDev, c hidInfo) (ssResult, []byte, bool) {
+		st := corsairListen[d.key]
+		if st == nil {
+			st = &corsairListenState{}
+			corsairListen[d.key] = st
+		}
+		var seen []byte
+		for {
+			raw, ok := d.t.recv(time.Millisecond, func([]byte) bool { return true })
+			if !ok {
+				break
+			}
+			if len(raw) > 0 && raw[0] == 0 && len(raw) >= c.InLen && c.InLen > 0 {
+				raw = raw[1:] // report ID 0
+			}
+			if len(raw) < 7 {
+				continue
+			}
+			switch {
+			case raw[0] == 0x03 && raw[1] == 0x01 && raw[3] == 0x0F:
+				v := int(raw[5]) | int(raw[6])<<8
+				if v > 0 && v <= 1000 {
+					st.pct, st.have, st.offline = (v+5)/10, true, false
+					seen = append([]byte{}, raw[:7]...)
+				}
+			case raw[0] == 0x03 && raw[3] == 0x10:
+				st.charging = raw[5] == 1
+			case raw[1] == 0x00 && raw[3] == 0x36:
+				st.offline = raw[5] == 0
+			}
+		}
+		if st.offline && st.have {
+			return ssResult{offline: true}, seen, true
+		}
+		if st.have {
+			return ssResult{pct: st.pct, charging: st.charging}, seen, true
 		}
 		return ssResult{}, nil, false
 	}}

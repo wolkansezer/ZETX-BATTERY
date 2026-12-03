@@ -1,4 +1,12 @@
 {
+  "1.6.1": [
+    "Corsair HS80 MAX Wireless düzeltmesi: alıcının Windows'ta yalnızca dinlenebilen olay kanalı da okunuyor. Kulaklık pil seviyesini kendisi bildirdiğinde yüzde görünür (ilk değer birkaç dakika sürebilir).",
+    "Aynı düzeltme Corsair VOID WIRELESS V2 ve VIRTUOSO MAX WIRELESS için de geçerli."
+  ],
+  "en:1.6.1": [
+    "Corsair HS80 MAX Wireless fix: the receiver's event channel, which on Windows can only be listened to, is now read too. The percentage shows once the headset reports its level (the first value can take a few minutes).",
+    "The same fix applies to Corsair VOID WIRELESS V2 and VIRTUOSO MAX WIRELESS."
+  ],
   "1.6.0": [
     "Pil simgelerine renk: varsayılan, pil seviyesine göre (yeşil / sarı / kırmızı), 8 sabit renk veya RGB renk döngüsü. Sağ tık → Renk ve efekt.",
     "Efektler: nefes (yavaşça yanıp söner) ve yanıp sönme. İstersen yalnızca pil düşükken çalışır.",

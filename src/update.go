@@ -31,16 +31,14 @@ const (
 
 // releaseNotes are this build's own notes, shown once after an update ("Yenilikler").
 var releaseNotes = []string{
-	"Pil simgelerine renk: varsayılan, pil seviyesine göre (yeşil / sarı / kırmızı), 8 sabit renk veya RGB renk döngüsü. Sağ tık → Renk ve efekt.",
-	"Efektler: nefes (yavaşça yanıp söner) ve yanıp sönme. İstersen yalnızca pil düşükken çalışır.",
-	"Corsair HS80 MAX Wireless, VOID WIRELESS V2 ve VIRTUOSO MAX WIRELESS kulaklık desteği; XInput oyun kolları (v1.5.1).",
+	"Corsair HS80 MAX Wireless düzeltmesi: alıcının Windows'ta yalnızca dinlenebilen olay kanalı da okunuyor. Kulaklık pil seviyesini kendisi bildirdiğinde yüzde görünür (ilk değer birkaç dakika sürebilir).",
+	"Aynı düzeltme Corsair VOID WIRELESS V2 ve VIRTUOSO MAX WIRELESS için de geçerli.",
 }
 
 // releaseNotesEN is shown in every language other than Turkish.
 var releaseNotesEN = []string{
-	"Colors for the battery icons: default, by battery level (green / yellow / red), 8 fixed colors or an RGB color cycle. Right-click → Color and effect.",
-	"Effects: breathing (slow fade) and blinking, optionally only when the battery is low.",
-	"Corsair HS80 MAX Wireless, VOID WIRELESS V2 and VIRTUOSO MAX WIRELESS headsets; XInput game controllers (v1.5.1).",
+	"Corsair HS80 MAX Wireless fix: the receiver's event channel, which on Windows can only be listened to, is now read too. The percentage shows once the headset reports its level (the first value can take a few minutes).",
+	"The same fix applies to Corsair VOID WIRELESS V2 and VIRTUOSO MAX WIRELESS.",
 }
 
 func myNotes() []string {

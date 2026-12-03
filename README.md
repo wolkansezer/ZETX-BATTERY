@@ -164,6 +164,9 @@ SteelSeries komut tabloları [HeadsetControl](https://github.com/Sapd/HeadsetCon
 
 ## Sürüm notları
 
+**v1.6.1**
+- **Corsair HS80 MAX Wireless** (`1B1C:0A97`) düzeltmesi: Windows'ta alıcının arayüz 4 / `FF42` kanalı çıkış raporu içermiyor (yalnızca dinlenebiliyor), bu yüzden v1.5.1'deki sorgu gönderilemiyordu. Artık bu kanal dinleniyor: kulaklık `03 01 xx 0F xx LL HH` olayıyla pil seviyesini (‰), `03 .. .. 10 .. SS` ile şarj durumunu, `.. 00 .. 36 .. SS` ile bağlantı durumunu kendisi bildiriyor (kaynak: [OpenLinkHub](https://github.com/jurkovic-nikola/OpenLinkHub) hs80maxdongle). Hiçbir şey yazılmadığı için ilk değer, seviye ilk değiştiğinde gelir.
+
 **v1.6.0**
 - **Renk ve efekt** menüsü: pil simgeleri ve yüzdeler için varsayılan renk, pil seviyesine göre renk (%50 üstü yeşil, %21–50 sarı, %20 ve altı kırmızı), 8 sabit renk (turuncu, kırmızı, yeşil, mavi, mor, pembe, sarı, camgöbeği) veya **RGB renk döngüsü** (cihazlar arasında akan gökkuşağı).
 - **Efektler:** nefes (2,4 saniyede bir yavaşça söner ve yanar) ve yanıp sönme. "Efekt yalnızca pil düşükken" seçilirse yalnızca pili düşük cihaz yanıp söner.
