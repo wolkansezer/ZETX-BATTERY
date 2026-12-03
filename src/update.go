@@ -31,14 +31,12 @@ const (
 
 // releaseNotes are this build's own notes, shown once after an update ("Yenilikler").
 var releaseNotes = []string{
-	"Corsair HS80 MAX Wireless düzeltmesi: alıcının Windows'ta yalnızca dinlenebilen olay kanalı da okunuyor. Kulaklık pil seviyesini kendisi bildirdiğinde yüzde görünür (ilk değer birkaç dakika sürebilir).",
-	"Aynı düzeltme Corsair VOID WIRELESS V2 ve VIRTUOSO MAX WIRELESS için de geçerli.",
+	"VGN / VXE klavyeler (2.4 GHz alıcı 320F:5088 ve kablo): VXE V87, VGN S99, V98 PRO, N75 PRO, VXE75, ATK V75X. Klavye uyumasın diye alıcı en fazla 10 dakikada bir sorgulanır.",
 }
 
 // releaseNotesEN is shown in every language other than Turkish.
 var releaseNotesEN = []string{
-	"Corsair HS80 MAX Wireless fix: the receiver's event channel, which on Windows can only be listened to, is now read too. The percentage shows once the headset reports its level (the first value can take a few minutes).",
-	"The same fix applies to Corsair VOID WIRELESS V2 and VIRTUOSO MAX WIRELESS.",
+	"VGN / VXE keyboards (2.4 GHz receiver 320F:5088 and cable): VXE V87, VGN S99, V98 PRO, N75 PRO, VXE75, ATK V75X. The receiver is asked at most every 10 minutes so the keyboard can sleep.",
 }
 
 func myNotes() []string {

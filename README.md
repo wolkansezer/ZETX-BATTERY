@@ -164,6 +164,9 @@ SteelSeries komut tabloları [HeadsetControl](https://github.com/Sapd/HeadsetCon
 
 ## Sürüm notları
 
+**v1.6.2**
+- **VGN / VXE / ATK klavyeler (Evision alıcı `320F:5088`, kablo `320F:5055`):** VXE V87, VGN S99, V98 PRO, V98pro V2, N75 PRO, VXE75 (V2), ATK V75X ve "Wireless Gaming Keyboard". `FF1C:0092` koleksiyonunda rapor `04`: istek `04 SL SH 1A VV`, cevapta bayt 8 = seviye, bayt 9 = şarj. Aynı alıcıyı kullanan ama bu soruya cevap vermeyen klavyeler (RAINY 75 PRO, AJAZZ AK966) olduğu için yalnızca bu ürün adları sorgulanır. Protokol: ATK HUB / VGN HUB, [HaloBattery](https://github.com/HeyOkay/HaloBattery) ve [BatteryHub](https://github.com/ferloom/Wireless-Device-Battery-Monitor) belgeleri.
+
 **v1.6.1**
 - **Corsair HS80 MAX Wireless** (`1B1C:0A97`) düzeltmesi: Windows'ta alıcının arayüz 4 / `FF42` kanalı çıkış raporu içermiyor (yalnızca dinlenebiliyor), bu yüzden v1.5.1'deki sorgu gönderilemiyordu. Artık bu kanal dinleniyor: kulaklık `03 01 xx 0F xx LL HH` olayıyla pil seviyesini (‰), `03 .. .. 10 .. SS` ile şarj durumunu, `.. 00 .. 36 .. SS` ile bağlantı durumunu kendisi bildiriyor (kaynak: [OpenLinkHub](https://github.com/jurkovic-nikola/OpenLinkHub) hs80maxdongle). Hiçbir şey yazılmadığı için ilk değer, seviye ilk değiştiğinde gelir.
 
