@@ -4,6 +4,8 @@ package main
 
 import (
 	"fmt"
+	"math"
+	"time"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
@@ -92,7 +94,7 @@ func (a *App) hideExtras() {
 
 // renderExtras draws the bar on every secondary taskbar (taskbar mode only).
 func (a *App) renderExtras(force bool, opts renderOpts) {
-	if a.s.Mode != "taskbar" || a.s.OnlyPrimary || a.hidden {
+	if a.s.Mode != "taskbar" || a.s.OnlyPrimary {
 		a.hideExtras()
 		return
 	}
@@ -107,9 +109,14 @@ func (a *App) renderExtras(force bool, opts renderOpts) {
 		if r.Right-r.Left <= r.Bottom-r.Top { // vertical taskbar: no room for the bar
 			continue
 		}
+		if a.fsMon != 0 {
+			if mon, _, _ := pMonitorFromWindow.Call(tb, MONITOR_DEFAULTTONEAREST); mon == a.fsMon {
+				continue // a full-screen game or video on this monitor
+			}
+		}
 		places = append(places, place{r, secondaryClockLeft(tb, r)})
 	}
-	sig := fmt.Sprintf("%v|%v|%v", opts, a.shown, places)
+	sig := fmt.Sprintf("%v|%v|%v|%d", opts, a.shown, places, time.Now().Minute())
 	if !force && sig == a.extraSig {
 		return
 	}
@@ -142,4 +149,16 @@ func (a *App) renderExtras(force bool, opts renderOpts) {
 		pShowWindow.Call(h, SW_SHOWNOACTIVATE)
 		pSetWindowPos.Call(h, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE|SWP_NOSIZE|SWP_NOACTIVATE)
 	}
+}
+
+// extraOpts are the drawing options of the secondary bars when the main bar is hidden.
+func (a *App) extraOpts() renderOpts {
+	o := renderOpts{
+		Light: a.light, Clock: a.s.ShowClock, Threshold: a.s.Threshold,
+		ColorMode: a.s.ColorMode, Color: a.s.Color, Effect: a.s.Effect, EffectLow: a.s.EffectLow,
+	}
+	if a.s.animating() {
+		o.Phase = math.Round(time.Since(animStart).Seconds()*20) / 20
+	}
+	return o
 }

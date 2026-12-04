@@ -164,6 +164,9 @@ SteelSeries komut tabloları [HeadsetControl](https://github.com/Sapd/HeadsetCon
 
 ## Sürüm notları
 
+**v1.6.5**
+- Tam ekran oyun / video artık yalnızca kendi monitöründeki çubuğu gizler (ön plandaki tam ekran pencerenin monitörü karşılaştırılır); diğer monitörlerin görev çubuğundaki yüzdeler görünmeye devam eder.
+
 **v1.6.4**
 - İkinci monitör düzeltmesi (Windows 11): yeni Windows 11 sürümlerinde ikinci görev çubuğu da ^ okunu ve simgeleri gösteriyor; bunlar pencere olmadan çizildiği için yerleri okunamıyor. Artık ana görev çubuğunun bildirim alanı kadar yer (o çubuğun yüksekliğine göre ölçeklenerek) bırakılıyor, yüzdeler simgelerin üstüne binmiyor.
 

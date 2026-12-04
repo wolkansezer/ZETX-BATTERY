@@ -84,10 +84,10 @@ func winEventProc(hook, event, hwnd, idObj, idChild, thread, timeMs uintptr) uin
 	if a == nil || a.hwnd == 0 || a.s.Mode != "taskbar" {
 		return 0
 	}
-	if event == eventSystemForeground && a.hidden && !a.fullscreenActive() {
-		a.render(false)
+	if event == eventSystemForeground {
+		a.render(false) // the full-screen state of each monitor may have changed
 	}
-	if !a.hidden {
+	if !a.hidden || len(a.extra) > 0 {
 		a.kickRaiseBurst()
 	}
 	return 0
@@ -113,10 +113,10 @@ func (a *App) isTaskbarAbove() bool {
 }
 
 func (a *App) ensureAboveTaskbar() {
-	if a.s.Mode != "taskbar" || a.hidden {
+	if a.s.Mode != "taskbar" {
 		return
 	}
-	if a.isTaskbarAbove() {
+	if !a.hidden && a.isTaskbarAbove() {
 		pSetWindowPos.Call(a.hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE|SWP_NOSIZE|SWP_NOACTIVATE)
 	}
 	if !a.s.OnlyPrimary {
@@ -135,7 +135,7 @@ func (a *App) kickRaiseBurst() {
 }
 
 func (a *App) onRaiseTick() {
-	if a.s.Mode != "taskbar" || a.hidden || a.raiseLeft <= 0 {
+	if a.s.Mode != "taskbar" || a.raiseLeft <= 0 {
 		a.raiseLeft = 0
 		pKillTimer.Call(a.hwnd, timerRaise)
 		return

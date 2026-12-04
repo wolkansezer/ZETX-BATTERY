@@ -31,14 +31,14 @@ const (
 
 // releaseNotes are this build's own notes, shown once after an update ("Yenilikler").
 var releaseNotes = []string{
-	"İkinci monitör düzeltmesi (Windows 11): pil yüzdeleri artık o görev çubuğundaki ^ okunun ve simgelerin üstüne binmiyor, onların soluna yerleşiyor.",
-	"Pil yüzdeleri ikinci ve diğer monitörlerin görev çubuğunda da görünür (Nerede görünsün → Tüm monitörlerin görev çubuğunda göster).",
+	"Tam ekran oyun ya da video artık pil yüzdelerini yalnızca kendi ekranında gizler; diğer monitörlerin görev çubuğunda yüzdeler görünmeye devam eder.",
+	"Pil yüzdeleri ikinci ve diğer monitörlerin görev çubuğunda da görünür; Windows 11'de simgelerle üst üste binme düzeltildi.",
 }
 
 // releaseNotesEN is shown in every language other than Turkish.
 var releaseNotesEN = []string{
-	"Second monitor fix (Windows 11): battery levels no longer cover the ^ arrow and tray icons on that taskbar; they sit to their left.",
-	"Battery levels also show on the taskbar of the second and other monitors (Where to show → Show on the taskbar of every monitor).",
+	"A full-screen game or video now hides the battery levels only on its own screen; they stay on the other monitors' taskbars.",
+	"Battery levels also show on the second and other monitors' taskbars; overlapping with the icons on Windows 11 fixed.",
 }
 
 func myNotes() []string {

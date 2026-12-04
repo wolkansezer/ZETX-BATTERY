@@ -65,6 +65,7 @@ var sizes = []float64{0.7, 0.8, 1.0, 1.25, 1.5, 1.75, 2.0}
 
 type App struct {
 	hwnd          uintptr
+	fsMon         uintptr   // monitor covered by a full-screen window, 0 when none
 	extra         []uintptr // bars on the other monitors' taskbars
 	extraSig      string
 	hinst         uintptr
@@ -327,21 +328,44 @@ func (a *App) onTick() {
 }
 
 // fullscreenActive reports whether a game/video covers the whole monitor.
-func (a *App) fullscreenActive() bool {
+// fullscreenMonitor is the monitor a full-screen window (a game, a video) covers, 0 when none.
+func (a *App) fullscreenMonitor() uintptr {
 	fg, _, _ := pGetForegroundWindow.Call()
 	if fg == 0 || fg == a.hwnd {
-		return false
+		return 0
+	}
+	for _, h := range a.extra {
+		if fg == h {
+			return 0
+		}
 	}
 	switch windowClass(fg) {
 	case "Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd", "NotifyIconOverflowWindow", "Windows.UI.Core.CoreWindow":
-		return false
+		return 0
 	}
 	r := getRect(fg)
 	mon, _, _ := pMonitorFromWindow.Call(fg, MONITOR_DEFAULTTONEAREST)
 	mi := MONITORINFO{CbSize: uint32(unsafe.Sizeof(MONITORINFO{}))}
 	pGetMonitorInfoW.Call(mon, uintptr(unsafe.Pointer(&mi)))
 	m := mi.RcMonitor
-	return r.Left <= m.Left && r.Top <= m.Top && r.Right >= m.Right && r.Bottom >= m.Bottom
+	if r.Left <= m.Left && r.Top <= m.Top && r.Right >= m.Right && r.Bottom >= m.Bottom {
+		return mon
+	}
+	return 0
+}
+
+func (a *App) fullscreenActive() bool { return a.fullscreenMonitor() != 0 }
+
+// primaryMonitor is the monitor the main bar sits on (the main taskbar's in taskbar mode).
+func (a *App) primaryMonitor() uintptr {
+	h := a.hwnd
+	if a.s.Mode == "taskbar" {
+		if tb, _, _ := pFindWindowW.Call(uintptr(unsafe.Pointer(u16("Shell_TrayWnd"))), 0); tb != 0 {
+			h = tb
+		}
+	}
+	mon, _, _ := pMonitorFromWindow.Call(h, MONITOR_DEFAULTTONEAREST)
+	return mon
 }
 
 func (a *App) dpiScale() float64 {
@@ -362,12 +386,26 @@ func (a *App) needsTray() bool {
 }
 
 func (a *App) render(force bool) {
-	if a.s.Mode == "tray" || a.taskbarEmpty() || a.fullscreenActive() {
+	if a.s.Mode == "tray" || a.taskbarEmpty() {
 		if !a.hidden {
 			pShowWindow.Call(a.hwnd, SW_HIDE)
 			a.hidden = true
 		}
 		a.hideExtras()
+		return
+	}
+	// A full-screen game or video hides the bar only on its own monitor.
+	a.fsMon = a.fullscreenMonitor()
+	if a.fsMon != 0 && a.fsMon == a.primaryMonitor() {
+		if !a.hidden {
+			pShowWindow.Call(a.hwnd, SW_HIDE)
+			a.hidden = true
+		}
+		if a.s.Mode == "taskbar" {
+			a.renderExtras(force, a.extraOpts())
+		} else {
+			a.hideExtras()
+		}
 		return
 	}
 	if a.hidden {
