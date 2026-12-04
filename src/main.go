@@ -56,6 +56,7 @@ const (
 	idTrayMode    = 258
 	idExit        = 260
 	idUnsupported = 261
+	idAllMonitors = 262
 	idLangBase    = 270
 )
 
@@ -64,6 +65,8 @@ var sizes = []float64{0.7, 0.8, 1.0, 1.25, 1.5, 1.75, 2.0}
 
 type App struct {
 	hwnd          uintptr
+	extra         []uintptr // bars on the other monitors' taskbars
+	extraSig      string
 	hinst         uintptr
 	s             Settings
 	fs            *fontSet
@@ -364,6 +367,7 @@ func (a *App) render(force bool) {
 			pShowWindow.Call(a.hwnd, SW_HIDE)
 			a.hidden = true
 		}
+		a.hideExtras()
 		return
 	}
 	if a.hidden {
@@ -422,6 +426,7 @@ func (a *App) render(force bool) {
 	if a.s.animating() {
 		opts.Phase = math.Round(time.Since(animStart).Seconds()*20) / 20
 	}
+	a.renderExtras(force, opts)
 	sig := fmt.Sprintf("%v|%v|%d|%v|%d,%d,%d,%d|%d", opts, a.shown, time.Now().Minute(), mode, tbR.Left, tbR.Top, trayR.Left, tbR.Bottom, a.s.X)
 	if !force && sig == a.lastSig {
 		return
@@ -953,6 +958,11 @@ func (a *App) showMenu() {
 		bgFlags |= MF_GRAYED
 	}
 	appendItem(where, bgFlags, idBackground, T("Masaüstünde koyu arka plan"))
+	allFlags := uintptr(MF_STRING) | check(!a.s.OnlyPrimary)
+	if a.s.Mode != "taskbar" {
+		allFlags |= MF_GRAYED
+	}
+	appendItem(where, allFlags, idAllMonitors, T("Tüm monitörlerin görev çubuğunda göster"))
 	sub(m, where, T("Nerede görünsün"))
 
 	sizeMenu, _, _ := pCreatePopupMenu.Call()
@@ -1165,6 +1175,8 @@ func (a *App) onCommand(id int) {
 	case id == idWhatsNew:
 		a.whatsNewDialog()
 		return
+	case id == idAllMonitors:
+		a.s.OnlyPrimary = !a.s.OnlyPrimary
 	case id == idUnsupported:
 		a.unsupportedDialog()
 		return

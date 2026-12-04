@@ -31,12 +31,14 @@ const (
 
 // releaseNotes are this build's own notes, shown once after an update ("Yenilikler").
 var releaseNotes = []string{
-	"VGN / VXE klavyeler (2.4 GHz alıcı 320F:5088 ve kablo): VXE V87, VGN S99, V98 PRO, N75 PRO, VXE75, ATK V75X. Klavye uyumasın diye alıcı en fazla 10 dakikada bir sorgulanır.",
+	"Pil yüzdeleri artık ikinci (ve diğer) monitörlerin görev çubuğunda da görünür. Kapatmak için: sağ tık → Nerede görünsün → Tüm monitörlerin görev çubuğunda göster.",
+	"Windows'ta \"Görev çubuğunu tüm ekranlarda göster\" ayarının açık olması gerekir.",
 }
 
 // releaseNotesEN is shown in every language other than Turkish.
 var releaseNotesEN = []string{
-	"VGN / VXE keyboards (2.4 GHz receiver 320F:5088 and cable): VXE V87, VGN S99, V98 PRO, N75 PRO, VXE75, ATK V75X. The receiver is asked at most every 10 minutes so the keyboard can sleep.",
+	"Battery levels now also show on the taskbar of the second (and any other) monitor. To turn it off: right-click → Where to show → Show on the taskbar of every monitor.",
+	"Windows' \"Show my taskbar on all displays\" setting must be on.",
 }
 
 func myNotes() []string {

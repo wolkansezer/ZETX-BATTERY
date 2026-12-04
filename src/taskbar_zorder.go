@@ -34,9 +34,9 @@ const (
 	eventObjectFocus        = 0x8005
 	eventObjectInvoked      = 0x8013
 
-	timerRaise       = 3
-	raiseBurstMs     = 15
-	raiseBurstTicks  = 12 // ~180 ms follow-up window for XAML taskbar click animations
+	timerRaise      = 3
+	raiseBurstMs    = 15
+	raiseBurstTicks = 12 // ~180 ms follow-up window for XAML taskbar click animations
 )
 
 func (a *App) installZHooks() {
@@ -118,6 +118,13 @@ func (a *App) ensureAboveTaskbar() {
 	}
 	if a.isTaskbarAbove() {
 		pSetWindowPos.Call(a.hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE|SWP_NOSIZE|SWP_NOACTIVATE)
+	}
+	if !a.s.OnlyPrimary {
+		for _, h := range a.extra {
+			if v, _, _ := pIsWindowVisible.Call(h); v != 0 {
+				pSetWindowPos.Call(h, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE|SWP_NOSIZE|SWP_NOACTIVATE)
+			}
+		}
 	}
 }
 

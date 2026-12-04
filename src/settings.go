@@ -12,7 +12,7 @@ import (
 )
 
 const appName = "ZETX BATTERY"
-const appVersion = "1.6.2"
+const appVersion = "1.6.3"
 
 type CachedDev struct {
 	Name    string    `json:"name"`
@@ -46,6 +46,7 @@ type Settings struct {
 	Color         string               `json:"color"`         // hex for "custom"
 	Effect        string               `json:"effect"`        // "", "breath", "blink"
 	EffectLow     bool                 `json:"effectLow"`     // effect only while the battery is low
+	OnlyPrimary   bool                 `json:"onlyPrimary"`   // bar only on the main monitor's taskbar
 	Lang          string               `json:"lang"`          // "" = Windows language, else tr/en/de/es/fr/ru/pt
 }
 

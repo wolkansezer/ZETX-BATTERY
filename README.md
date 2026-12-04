@@ -164,6 +164,9 @@ SteelSeries komut tabloları [HeadsetControl](https://github.com/Sapd/HeadsetCon
 
 ## Sürüm notları
 
+**v1.6.3**
+- **Çoklu monitör:** pil yüzdeleri ikinci ve diğer monitörlerin görev çubuğunda da, o çubuğun saatinin solunda görünür (her `Shell_SecondaryTrayWnd` için ayrı pencere). Windows'ta "Görev çubuğunu tüm ekranlarda göster" açık olmalı. Kapatmak için: **Nerede görünsün → Tüm monitörlerin görev çubuğunda göster**.
+
 **v1.6.2**
 - **VGN / VXE / ATK klavyeler (Evision alıcı `320F:5088`, kablo `320F:5055`):** VXE V87, VGN S99, V98 PRO, V98pro V2, N75 PRO, VXE75 (V2), ATK V75X ve "Wireless Gaming Keyboard". `FF1C:0092` koleksiyonunda rapor `04`: istek `04 SL SH 1A VV`, cevapta bayt 8 = seviye, bayt 9 = şarj. Aynı alıcıyı kullanan ama bu soruya cevap vermeyen klavyeler (RAINY 75 PRO, AJAZZ AK966) olduğu için yalnızca bu ürün adları sorgulanır. Protokol: ATK HUB / VGN HUB, [HaloBattery](https://github.com/HeyOkay/HaloBattery) ve [BatteryHub](https://github.com/ferloom/Wireless-Device-Battery-Monitor) belgeleri.
 

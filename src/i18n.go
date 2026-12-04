@@ -136,6 +136,8 @@ var trTable = map[string][6]string{
 	"Fare":              {"Mouse", "Maus", "Ratón", "Souris", "Мышь", "Mouse"},
 	"Cihaz yok":         {"No device", "Kein Gerät", "Sin dispositivo", "Aucun appareil", "Нет устройств", "Sem dispositivo"},
 
+	"Tüm monitörlerin görev çubuğunda göster": {"Show on the taskbar of every monitor", "Auf der Taskleiste jedes Monitors anzeigen", "Mostrar en la barra de tareas de todos los monitores", "Afficher sur la barre des tâches de chaque écran", "Показывать на панели задач всех мониторов", "Mostrar na barra de tarefas de todos os monitores"},
+
 	// colors and effects
 	"Renk ve efekt": {"Color and effect", "Farbe und Effekt", "Color y efecto", "Couleur et effet", "Цвет и эффект", "Cor e efeito"},
 	"Varsayılan":    {"Default", "Standard", "Predeterminado", "Par défaut", "По умолчанию", "Padrão"},
