@@ -58,8 +58,20 @@ func secondaryClockLeft(tb uintptr, r RECT) int32 {
 		}
 	}
 	if windows.RtlGetVersion().BuildNumber >= 22000 {
-		// Windows 11 draws the clock (time over date) without a window of its own: leave its room.
-		return r.Right - int32(float64(r.Bottom-r.Top)*2.4)
+		// Windows 11 draws the clock (and on newer builds the ^ arrow and tray icons too) without
+		// windows of their own. The main taskbar's notification area holds the same things, so leave
+		// as much room as it takes there, scaled to this taskbar's height; at least the clock's room.
+		room := int32(float64(r.Bottom-r.Top) * 2.4)
+		if ptb, _, _ := pFindWindowW.Call(uintptr(unsafe.Pointer(u16("Shell_TrayWnd"))), 0); ptb != 0 {
+			pr := getRect(ptb)
+			if tray, _, _ := pFindWindowExW.Call(ptb, 0, uintptr(unsafe.Pointer(u16("TrayNotifyWnd"))), 0); tray != 0 && pr.Bottom > pr.Top {
+				w := float64(pr.Right-getRect(tray).Left) * float64(r.Bottom-r.Top) / float64(pr.Bottom-pr.Top)
+				if int32(w) > room {
+					room = int32(w)
+				}
+			}
+		}
+		return r.Right - room
 	}
 	return r.Right - 4
 }

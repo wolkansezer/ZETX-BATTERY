@@ -1,4 +1,12 @@
 {
+  "1.6.4": [
+    "İkinci monitör düzeltmesi (Windows 11): pil yüzdeleri artık o görev çubuğundaki ^ okunun ve simgelerin üstüne binmiyor, onların soluna yerleşiyor.",
+    "Pil yüzdeleri ikinci ve diğer monitörlerin görev çubuğunda da görünür (Nerede görünsün → Tüm monitörlerin görev çubuğunda göster)."
+  ],
+  "en:1.6.4": [
+    "Second monitor fix (Windows 11): battery levels no longer cover the ^ arrow and tray icons on that taskbar; they sit to their left.",
+    "Battery levels also show on the taskbar of the second and other monitors (Where to show → Show on the taskbar of every monitor)."
+  ],
   "1.6.3": [
     "Pil yüzdeleri artık ikinci (ve diğer) monitörlerin görev çubuğunda da görünür. Kapatmak için: sağ tık → Nerede görünsün → Tüm monitörlerin görev çubuğunda göster.",
     "Windows'ta \"Görev çubuğunu tüm ekranlarda göster\" ayarının açık olması gerekir."

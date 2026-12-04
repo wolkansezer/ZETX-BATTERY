@@ -164,6 +164,9 @@ SteelSeries komut tabloları [HeadsetControl](https://github.com/Sapd/HeadsetCon
 
 ## Sürüm notları
 
+**v1.6.4**
+- İkinci monitör düzeltmesi (Windows 11): yeni Windows 11 sürümlerinde ikinci görev çubuğu da ^ okunu ve simgeleri gösteriyor; bunlar pencere olmadan çizildiği için yerleri okunamıyor. Artık ana görev çubuğunun bildirim alanı kadar yer (o çubuğun yüksekliğine göre ölçeklenerek) bırakılıyor, yüzdeler simgelerin üstüne binmiyor.
+
 **v1.6.3**
 - **Çoklu monitör:** pil yüzdeleri ikinci ve diğer monitörlerin görev çubuğunda da, o çubuğun saatinin solunda görünür (her `Shell_SecondaryTrayWnd` için ayrı pencere). Windows'ta "Görev çubuğunu tüm ekranlarda göster" açık olmalı. Kapatmak için: **Nerede görünsün → Tüm monitörlerin görev çubuğunda göster**.
 
