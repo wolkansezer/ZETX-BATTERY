@@ -171,32 +171,34 @@ func mailtoLink(report string) string {
 
 // reportDialog shows the "Çalışmayan cihazı bildir" window.
 func (a *App) reportDialog() {
+	if !a.unsupportedGate() {
+		return
+	}
 	report := a.buildReport()
 	const (
 		btnDiscord = 101
-		btnMail    = 102
 		btnCopy    = 103
 		btnLog     = 104
 	)
 	if pTaskDialogIndirect.Find() != nil {
 		setClipboard(a.hwnd, report)
-		msgBox(T("Rapor panoya kopyalandı.")+"\n\nDiscord: "+discordURL+"\n"+T("E-posta")+": "+supportEmail+
-			"\n\n"+T("Discord sunucusuna veya e-postaya yapıştırıp cihazınızın marka ve modelini yazın."), appName+" — "+T("Çalışmayan cihazı bildir"), MB_ICONINFORMATION)
+		msgBox(T("Rapor panoya kopyalandı.")+"\n\nDiscord: "+discordURL+
+			"\n\n"+T("Discord sunucusuna yapıştırıp cihazınızın marka ve modelini yazın."), appName+" — "+T("Çalışmayan cihazı bildir"), MB_ICONINFORMATION)
 		return
 	}
 	title := u16(appName + " — " + T("Çalışmayan cihazı bildir"))
 	main := u16(T("Cihazınız görünmüyor ya da yüzdesi yanlış mı?"))
 	body := u16(T("Cihazın marka ve modelini, programın hazırladığı kısa raporla birlikte bize gönderin; desteğini ekleyelim.") + "\n\n" +
-		T("Rapor yalnızca Windows sürümünü ve kablosuz alıcıların model kodlarını (VID:PID) içerir, kişisel bilgi içermez.") + "\n\n<a href=\"zetx:unsupported\">" + T("Desteklenmeyen cihazlar ve nedenleri") + "</a>")
-	footer := u16("Discord: <a href=\"" + discordURL + "\">discord.gg/kNE7vd8tYJ</a>    " + T("E-posta") + ": <a href=\"mailto:" + supportEmail + "\">" + supportEmail + "</a>")
+		T("Rapor yalnızca Windows sürümünü ve kablosuz alıcıların model kodlarını (VID:PID) içerir, kişisel bilgi içermez.") + "\n\n" +
+		T("Raporlar yalnızca Discord'dan kabul edilir; e-postayla gönderilen raporlar işleme alınmaz.") + "\n\n<a href=\"zetx:unsupported\">" + T("Desteklenmeyen cihazlar ve nedenleri") + "</a>")
+	footer := u16("Discord: <a href=\"" + discordURL + "\">discord.gg/kNE7vd8tYJ</a>")
 	labels := []struct {
 		id   int32
 		text *uint16
 	}{
 		{btnDiscord, u16(T("Discord'dan bildir\nRapor panoya kopyalanır ve ZETX Discord sunucusu açılır. Mesaj kutusuna yapıştırıp (Ctrl+V) cihaz modelinizi yazın."))},
-		{btnMail, u16(fmt.Sprintf(T("E-posta ile bildir\n%s adresine rapor hazır bir e-posta açılır. Cihaz modelinizi yazıp gönderin."), supportEmail))},
 		{btnCopy, u16(T("Raporu panoya kopyala\nİstediğiniz yere kendiniz yapıştırın."))},
-		{btnLog, u16(T("Ayrıntılı tanılama dosyasını aç\nE-postaya eklemek için tanilama.txt dosyası açılır."))},
+		{btnLog, u16(T("Ayrıntılı tanılama dosyasını aç\nİstenirse Discord'a eklemek için tanilama.txt dosyası açılır."))},
 	}
 	// TASKDIALOG_BUTTON is packed: int id + pointer = 12 bytes.
 	btns := make([]byte, 12*len(labels))
@@ -246,11 +248,9 @@ func (a *App) reportDialog() {
 	case btnDiscord:
 		setClipboard(a.hwnd, report)
 		shellOpen(discordURL)
-	case btnMail:
-		shellOpen(mailtoLink(report))
 	case btnCopy:
 		if setClipboard(a.hwnd, report) {
-			msgBox(T("Rapor panoya kopyalandı. Discord'a veya e-postaya yapıştırabilirsiniz (Ctrl+V)."), appName, MB_ICONINFORMATION)
+			msgBox(T("Rapor panoya kopyalandı. Discord'a yapıştırabilirsiniz (Ctrl+V)."), appName, MB_ICONINFORMATION)
 		}
 	case btnLog:
 		shellOpen(logPath())

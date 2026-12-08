@@ -53,7 +53,11 @@ func rongyuanModel(h hidInfo) (ssModel, bool) {
 	if name == "" {
 		name = "2.4G kablosuz cihaz"
 	}
-	return ssModel{name: name, brand: "", p: &pRongyuan, kind: KindMouse, kindSet: true}, true
+	k := kindFromName(name)
+	if k == KindOther {
+		k = KindMouse
+	}
+	return ssModel{name: name, brand: "", p: &pRongyuan, kind: k, kindSet: true}, true
 }
 
 // ssSlot lets one receiver show up as something else than its model says: the Rongyuan receiver

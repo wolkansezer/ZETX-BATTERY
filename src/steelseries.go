@@ -175,6 +175,7 @@ var ssModels = map[uint16]ssModel{
 	0x12B3: {name: "Arctis 1 Wireless", p: &pArctis1}, 0x12B6: {name: "Arctis 1 Xbox", p: &pArctis1},
 	0x12D7: {name: "Arctis 7X", p: &pArctis1}, 0x12D5: {name: "Arctis 7P", p: &pArctis1},
 	0x1260: {name: "Arctis 7", p: &pArctis7}, 0x12AD: {name: "Arctis 7 (2019)", p: &pArctis7},
+	0x1290: {name: "Arctis Pro Wireless", p: &pArctisProWireless},
 	0x1252: {name: "Arctis Pro (2019)", p: &pArctis7}, 0x1280: {name: "Arctis Pro GameDAC", p: &pArctis7},
 	0x12C2: {name: "Arctis 9", p: &pArctis9}, 0x12C4: {name: "Arctis 9", p: &pArctis9},
 	0x220E: {name: "Arctis 7+", p: &pArctis7Plus}, 0x2212: {name: "Arctis 7+ PS5", p: &pArctis7Plus},

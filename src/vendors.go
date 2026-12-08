@@ -50,6 +50,9 @@ func lookupModel(h hidInfo) (ssModel, bool) {
 		if m, ok := razerAudioModel(h); ok {
 			return m, true
 		}
+		if m, ok := krakenV3ProModel(h); ok {
+			return m, true
+		}
 		// Every Razer device with the 90-byte control feature report understands the
 		// battery query; wired-only devices simply answer "not supported".
 		if h.FeatLen == 91 {
@@ -282,9 +285,11 @@ var pCorsairV2W = ssProto{kind: KindHeadset,
 	}}
 
 // Event channel of the same receivers (OpenLinkHub hs80maxdongle backendListener): the headset sends
-//   03 01 xx 0F xx LL HH  battery, (HH<<8|LL)/10 %
-//   03 xx xx 10 xx SS     charge state (1 = charging)
-//   xx 00 xx 36 xx SS     link state (0 = headset off, 2 = on)
+//
+//	03 01 xx 0F xx LL HH  battery, (HH<<8|LL)/10 %
+//	03 xx xx 10 xx SS     charge state (1 = charging)
+//	xx 00 xx 36 xx SS     link state (0 = headset off, 2 = on)
+//
 // whenever the value changes. Nothing is written, so the first value shows after the first change.
 type corsairListenState struct {
 	have     bool

@@ -28,10 +28,10 @@ type lgSlot struct {
 
 type lgSession struct {
 	lastAir time.Time // last over-the-air read of a Bluetooth session
-	g      *lgGroup
-	d      *hidppDev
-	direct bool
-	slots  map[byte]*lgSlot
+	g       *lgGroup
+	d       *hidppDev
+	direct  bool
+	slots   map[byte]*lgSlot
 }
 
 type lgMonitor struct {

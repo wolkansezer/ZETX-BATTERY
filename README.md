@@ -96,7 +96,7 @@ Protokoller [HeadsetControl](https://github.com/Sapd/HeadsetControl), [OpenRazer
 Cihazınız görünmüyorsa ya da yüzdesi yanlışsa saatin yanındaki pil simgesine sağ tıklayıp **Çalışmayan cihazı bildir...** seçeneğini kullanın (Hakkında penceresinde de bağlantısı var). Program kısa bir rapor hazırlar (Windows sürümü ve kablosuz alıcıların VID:PID kodları; kişisel bilgi içermez):
 
 - **Discord'dan bildir:** rapor panoya kopyalanır ve [ZETX Discord sunucusu](https://discord.gg/kNE7vd8tYJ) açılır, yapıştırıp cihaz modelinizi yazın.
-- **E-posta ile bildir:** [volkan.sezer@outlook.com.tr](mailto:volkan.sezer@outlook.com.tr) adresine rapor hazır bir e-posta açılır.
+- Raporlar **yalnızca Discord'dan** kabul edilir; e-postayla gönderilen raporlar işleme alınmaz.
 
 ### Desteklenmeyen cihazlar
 
@@ -117,6 +117,8 @@ Programda **Diğer → Desteklenmeyen cihazlar** penceresinde de görünen, dene
 | AJAZZ AJ139 PRO | Alıcı farklı bir kanal kullanıyor; yöntem doğrulanamadı. |
 | Glorious Model O 2 Wireless (`093A:822D`) | Pil komutu belgelenmemiş. Bluetooth ile bağlanınca Windows'un yüzdesi okunur. |
 | "Gaming Keyboard" (`258A:010C`) | Pil komutu belgelenmemiş. |
+| HXSJ T300 (`1EA7:0066`) | Pil komutu belgelenmemiş. |
+| Machenike G1 Pro (2.4 GHz) | Kol kendini Xbox 360 kolu olarak tanıtıyor, pil seviyesini Windows'a bildirmiyor. |
 | FASHCOLLE G926 (Bluetooth) | Cihaz pil seviyesini Windows'a bildirmiyor. |
 
 Bluetooth cihazlar yalnızca Windows Ayarlar → Bluetooth ekranında yüzde görünüyorsa okunabilir. ATK HUB, G HUB gibi üretici programları açıkken bazı alıcılar okunamaz.
@@ -163,6 +165,15 @@ cd ZETX-BATTERY/src
 SteelSeries komut tabloları [HeadsetControl](https://github.com/Sapd/HeadsetControl) ve [rivalcfg](https://github.com/flozz/rivalcfg) projelerinin belgelediği protokollere dayanır.
 
 ## Sürüm notları
+
+**v1.7.0**
+- **Razer Kraken V3 Pro** (`1532:052C`): alıcının USB seri portu (COM) üzerinden, 9600 baud, istek `01 F3 FF 18 02 20 24`, cevapta seviye ve şarj biti. Razer Synapse açıkken port açılmaz. Kaynak: razer-peripherals-protocol, OmaKraken, [BatteryHub](https://github.com/ferloom/Wireless-Device-Battery-Monitor).
+- **SteelSeries Arctis Pro Wireless** (`1038:1290`): `41 AA` bağlantı, `40 AA` seviye 0–4 (HeadsetControl, BatteryHub).
+- **ATK / VXE NK NANO alıcı** (`373B:1216`, `1263`, `1264`, `12DC`, `133F`): ATK Dragonfly A9 PLUS, VXE R1 NK; `FF05` koleksiyonunda rapor `08` (BITMOUSE: `07` seviye, `0F` şarj). Kaynak: HaloBattery, mouse-battery, BatteryHub.
+- **Rampage FURYZ** (`25A7:FA3F` alıcı, `FA40` kablo): seviye 0–10 (×%10) olarak geliyor, artık doğru çevriliyor; ikisi birden takılıyken tek satır.
+- Akko klavyeler (Rongyuan alıcı) artık klavye olarak görünüyor.
+- **Desteklenmeyen cihaz uyarısı:** listedeki bir cihazın alıcısı takılıysa "Çalışmayan cihazı bildir" penceresi yerine "Bu cihaz üretici kaynaklı desteklenmiyor" açıklaması çıkar.
+- **Raporlar yalnızca Discord'dan:** e-posta ile bildirme seçeneği kaldırıldı; e-postayla gelen raporlar işleme alınmaz.
 
 **v1.6.5**
 - Tam ekran oyun / video artık yalnızca kendi monitöründeki çubuğu gizler (ön plandaki tam ekran pencerenin monitörü karşılaştırılır); diğer monitörlerin görev çubuğundaki yüzdeler görünmeye devam eder.

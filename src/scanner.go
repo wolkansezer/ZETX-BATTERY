@@ -204,6 +204,9 @@ func FullScan(mon *lgMonitor, ss *ssMonitor) (other []Device) {
 		used[cid] = true
 		devs = append(devs, Device{Key: "c:" + strings.ToLower(cid), Name: c.bestName(), Kind: k, Percent: -1, Online: true, Source: "pil bilgisi vermiyor"})
 	}
+	// The same mouse seen on its receiver and on its own cable (both plugged in) shows once.
+	devs = dedupeSameName(devs)
+
 	// 5) XInput game controllers, unless a controller was already found another way (e.g. Bluetooth).
 	hasPad := false
 	for _, d := range append(append([]Device{}, lg...), devs...) {
@@ -227,4 +230,23 @@ func sortDevices(devs []Device) {
 		}
 		return devs[i].Key < devs[j].Key
 	})
+}
+
+// dedupeSameName keeps one entry per (name, kind, source): the one that is online with a level.
+func dedupeSameName(in []Device) []Device {
+	idx := map[string]int{}
+	var out []Device
+	for _, d := range in {
+		k := d.Name + "|" + d.Source + "|" + fmt.Sprint(d.Kind)
+		if i, ok := idx[k]; ok {
+			cur := out[i]
+			if (!cur.Online || cur.Percent < 0) && d.Online && d.Percent >= 0 {
+				out[i] = d
+			}
+			continue
+		}
+		idx[k] = len(out)
+		out = append(out, d)
+	}
+	return out
 }

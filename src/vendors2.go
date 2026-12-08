@@ -83,6 +83,9 @@ func lookupModel2(h hidInfo) (ssModel, bool) {
 	if m, ok := ichipModel(h); ok {
 		return m, true
 	}
+	if m, ok := atkNKModel(h); ok {
+		return m, true
+	}
 	if m, ok := atkHeadsetModel(h); ok {
 		return m, true
 	}
@@ -145,6 +148,9 @@ func lookupModel2(h hidInfo) (ssModel, bool) {
 		}
 		return ssModel{}, false
 	case compxFeatVendor(h.VID) && h.UsagePage >= 0xFF00 && h.FeatLen == 17 && h.OutLen != 17:
+		if n, ok := aresonNames[h.PID]; ok && h.VID == vidAreson {
+			return ssModel{name: n, brand: "Rampage", p: &pCompxFeat, kind: KindMouse, kindSet: true}, true
+		}
 		if name == "" {
 			name = "2.4 GHz mouse"
 		}
@@ -153,6 +159,8 @@ func lookupModel2(h hidInfo) (ssModel, bool) {
 			brand = "Fantech"
 		}
 		return ssModel{name: name, brand: brand, p: &pCompxFeat, kind: kindOf(KindMouse), kindSet: true}, true
+	case compxFeatVendor(h.VID) && h.UsagePage >= 0xFF00 && h.InLen == 17 && h.VID == vidAreson && aresonNames[h.PID] != "":
+		return ssModel{name: aresonNames[h.PID], brand: "Rampage", p: &pCompxFeat, kind: KindMouse, kindSet: true}, true
 	case compxFeatVendor(h.VID) && h.UsagePage >= 0xFF00 && h.InLen == 17:
 		// the collection the 0x09 answer arrives on
 		return ssModel{name: name, brand: "Fantech", p: &pCompxFeat, kind: kindOf(KindMouse), kindSet: true}, true
@@ -447,6 +455,12 @@ var pCompxFeat = ssProto{kind: KindMouse, iface: -1, noTransport: true,
 			return ssResult{}, nil, false
 		}
 		lv := int(raw[6])
+		if c.VID == vidAreson && aresonTenths[c.PID] {
+			if lv > 10 {
+				return ssResult{}, nil, false
+			}
+			lv *= 10 // these receivers give the level in 10 % steps (0..10)
+		}
 		if lv > 100 {
 			return ssResult{}, nil, false
 		}

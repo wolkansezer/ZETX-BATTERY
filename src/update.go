@@ -31,14 +31,20 @@ const (
 
 // releaseNotes are this build's own notes, shown once after an update ("Yenilikler").
 var releaseNotes = []string{
-	"Tam ekran oyun ya da video artık pil yüzdelerini yalnızca kendi ekranında gizler; diğer monitörlerin görev çubuğunda yüzdeler görünmeye devam eder.",
-	"Pil yüzdeleri ikinci ve diğer monitörlerin görev çubuğunda da görünür; Windows 11'de simgelerle üst üste binme düzeltildi.",
+	"Yeni cihazlar: Razer Kraken V3 Pro, SteelSeries Arctis Pro Wireless, ATK / VXE NK NANO alıcılı mouse'lar (ATK Dragonfly A9 PLUS, VXE R1 NK).",
+	"Rampage FURYZ: pil %10 görünüyordu, artık doğru yüzde görünür; kablo ve alıcı aynı anda takılıyken mouse tek satırda gösterilir.",
+	"Akko klavyeler artık klavye olarak görünür (mouse değil).",
+	"Desteklenmeyen bir cihaz takılıysa rapor penceresi yerine \"Bu cihaz üretici kaynaklı desteklenmiyor\" uyarısı çıkar.",
+	"Raporlar yalnızca Discord'dan kabul edilir; e-posta ile bildirme kaldırıldı.",
 }
 
 // releaseNotesEN is shown in every language other than Turkish.
 var releaseNotesEN = []string{
-	"A full-screen game or video now hides the battery levels only on its own screen; they stay on the other monitors' taskbars.",
-	"Battery levels also show on the second and other monitors' taskbars; overlapping with the icons on Windows 11 fixed.",
+	"New devices: Razer Kraken V3 Pro, SteelSeries Arctis Pro Wireless, ATK / VXE mice on the NK NANO dongle (ATK Dragonfly A9 PLUS, VXE R1 NK).",
+	"Rampage FURYZ: showed 10 %, now shows the right level; with cable and receiver both plugged in, the mouse is listed once.",
+	"Akko keyboards are now shown as keyboards (not mice).",
+	"If an unsupported device is plugged in, a \"not supported because of its maker\" notice appears instead of the report window.",
+	"Reports are only accepted on Discord; reporting by e-mail was removed.",
 }
 
 func myNotes() []string {

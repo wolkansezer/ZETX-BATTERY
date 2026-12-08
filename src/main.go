@@ -1254,9 +1254,9 @@ func (a *App) about() {
 		"DAREU, MCHOSE, Rampage, MageGee " + T("ve aynı yongaları kullanan diğer markalar; tüm markaların Bluetooth / Bluetooth LE cihazları ve standart HID pil raporu gönderen alıcılar.") + "\n\n" +
 		T("ÇALIŞMAYAN CİHAZ BİLDİR") + "\n" +
 		T("Mouse, klavye veya kulaklığınız görünmüyorsa ya da yüzdesi yanlışsa bize bildirin, desteğini ekleyelim:") + " " +
-		"<a href=\"zetx:report\">" + T("Çalışmayan cihazı bildir") + "</a> (" + T("rapor hazır gelir") + "), " +
-		"<a href=\"" + discordURL + "\">" + T("Discord sunucusu") + "</a> " + T("veya") + " " +
-		"<a href=\"mailto:volkan.sezer@outlook.com.tr?subject=ZETX%20BATTERY%20-%20%C3%87al%C4%B1%C5%9Fmayan%20cihaz\">" + T("e-posta") + "</a>.\n\n" +
+		"<a href=\"zetx:report\">" + T("Çalışmayan cihazı bildir") + "</a> (" + T("rapor hazır gelir") + ") → " +
+		"<a href=\"" + discordURL + "\">" + T("Discord sunucusu") + "</a>. " +
+		T("Raporlar yalnızca Discord'dan kabul edilir; e-postayla gönderilen raporlar işleme alınmaz.") + "\n\n" +
 		"<a href=\"zetx:unsupported\">" + T("Desteklenmeyen cihazlar ve nedenleri") + "</a>"
 	if pTaskDialogIndirect.Find() == nil {
 		title := u16(appName + " — " + T("Hakkında"))
